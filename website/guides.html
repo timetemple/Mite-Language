@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mite Guides — Everything you need in one place</title>
+  <meta name="description" content="The complete Mite guide: install, run scripts, Luau syntax, input(), wait(), typewriter text, classes, structs, modules, and common mistakes.">
+  <link rel="icon" href="mite-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html" aria-label="Mite home">
+        <img src="mite-logo.svg" alt="Mite logo">
+        <span>Mite</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#examples">Language</a>
+        <a href="guides.html" class="current" aria-current="page">Guides</a>
+        <a href="index.html#install">Install</a>
+        <a class="nav-cta" href="downloads/MiteInstaller.exe">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="guides-hero">
+      <div class="container">
+        <span class="pill">Documentation</span>
+        <h1>Mite guides</h1>
+        <p class="lede">Everything you need to write, run, and organize <code>.mite</code> scripts — from your first print to multi-file projects.</p>
+        <div class="guide-pills">
+          <a href="#quickstart">Quick start</a>
+          <a href="#basics">Basics</a>
+          <a href="#luau">Luau extras</a>
+          <a href="#globals">Native globals</a>
+          <a href="#typewriter">Typewriter text</a>
+          <a href="#classes">Classes</a>
+          <a href="#modules">Modules</a>
+          <a href="#json">JSON</a>
+          <a href="#mistakes">Common mistakes</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container guides-layout">
+      <aside class="guide-toc" aria-label="On this page">
+        <strong>On this page</strong>
+        <a href="#quickstart">1. Quick start</a>
+        <a href="#basics">2. Language basics</a>
+        <a href="#luau">3. Luau extras</a>
+        <a href="#globals">4. Native globals</a>
+        <a href="#typewriter">5. Typewriter text</a>
+        <a href="#classes">6. Classes &amp; structs</a>
+        <a href="#modules">7. Multiple files / require</a>
+        <a href="#json">8. JSON files</a>
+        <a href="#not-included">9. What's not included</a>
+        <a href="#mistakes">10. Common mistakes</a>
+        <a href="#reference">11. Command reference</a>
+      </aside>
+
+      <div class="guide-content">
+        <section class="guide-section" id="quickstart">
+          <h2>1. Quick start</h2>
+          <p>Mite is a standalone Luau-based runtime for <code>.mite</code> files. There is no Roblox Studio and no build step.</p>
+          <ol class="steps">
+            <li><span>1</span><div><strong>Install</strong><p>Download <code>MiteInstaller.exe</code> and double-click it. It sets up the runtime, PATH, <code>.mite</code> association, and VS Code extension.</p></div></li>
+            <li><span>2</span><div><strong>Create a script</strong><p>Make a file called <code>hello.mite</code> and put <code>print("Hello, Mite!")</code> in it.</p></div></li>
+            <li><span>3</span><div><strong>Run it</strong><p>Open it in VS Code and press <kbd>Ctrl</kbd>+<kbd>F5</kbd>, or click <strong>▶ Run Mite</strong>. You can also double-click the file in Explorer.</p></div></li>
+          </ol>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span>hello.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+print("Hello, Mite!")
+wait(0.5)
+local name = input("What is your name? ")
+print(`Nice to meet you, {name}!`)</code></pre>
+          </div>
+          <p class="note">No PowerShell quoting or terminal commands needed in VS Code. If you prefer a terminal, run <code>mite hello.mite</code>.</p>
+        </section>
+
+        <section class="guide-section" id="basics">
+          <h2>2. Language basics</h2>
+          <p>Mite uses real Luau syntax. Everything below executes — it is not just editor coloring.</p>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span>basics.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+local name: string = "Traveler"
+local health: number = 100
+local alive: boolean = true
+
+-- conditions
+if health &lt;= 0 then
+    alive = false
+elseif health &lt; 30 then
+    print("Low health!")
+else
+    print("You are healthy.")
+end
+
+-- loops
+for i = 1, 3 do
+    print(`Tick {i}`)
+end
+
+for key, value in pairs({ sword = 1, potion = 2 }) do
+    print(key, value)
+end
+
+while health &gt; 0 do
+    health -= 10
+    wait(0.1)
+end
+
+-- functions
+local function heal(amount: number): number
+    health += amount
+    return health
+end
+
+print(`Health is now {heal(25)}`)</code></pre>
+          </div>
+          <ul>
+            <li>Comments: <code>-- line</code> and <code>--[[ block ]]</code></li>
+            <li>Tables: <code>{ key = value }</code> or arrays <code>{ "a", "b" }</code></li>
+            <li>Strings: <code>"double"</code>, <code>'single'</code>, <code>`interpolated {value}`</code></li>
+            <li>Standard libraries available: <code>math</code>, <code>string</code>, <code>table</code>, <code>bit32</code>, <code>utf8</code>, <code>buffer</code>, <code>coroutine</code></li>
+          </ul>
+        </section>
+
+        <section class="guide-section" id="luau">
+          <h2>3. Luau extras</h2>
+          <p>These are Luau features Mite supports out of the box:</p>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span>luau.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+type Point = { x: number, y: number }
+
+local p: Point = { x = 3, y = 4 }
+p.x += 1          -- compound assignment
+
+for i = 1, 5 do
+    if i == 2 then continue end
+    print(`[{i}] {p.x}, {p.y}`)
+end
+
+print("type of p:", type(p))
+print("typeof p:", typeof(p))</code></pre>
+          </div>
+          <ul>
+            <li><code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>, <code>^=</code>, <code>..=</code></li>
+            <li><code>continue</code> inside loops</li>
+            <li>Type aliases (<code>type Name = ...</code>) and annotations (<code>: string</code>)</li>
+            <li>String interpolation with backticks: <code>`value = {x}`</code></li>
+            <li><code>--!strict</code> at the top of a file enables full type checking in <code>mite-analyze</code></li>
+          </ul>
+        </section>
+
+        <section class="guide-section" id="globals">
+          <h2>4. Native globals</h2>
+          <p>These globals work in scripts, the REPL, and <code>mite-analyze --!strict</code>. <code>input()</code> and <code>wait()</code> are added by Mite; <code>print()</code> is Luau's own.</p>
+          <table class="ref-table">
+            <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>print(...)</code></td><td>Writes a line to the terminal. This is Luau's own <code>print</code>.</td></tr>
+              <tr><td><code>input(prompt?)</code></td><td>Prints the optional prompt, reads one line, returns it as a string without the newline. Returns <code>""</code> at EOF.</td></tr>
+              <tr><td><code>wait(duration?)</code></td><td>Sleeps for that many seconds and returns the elapsed time. Negative values are treated as <code>0</code>.</td></tr>
+            </tbody>
+          </table>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span>globals.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+print("Starting...")
+wait(1)
+
+local answer = input("Say hello: ")
+if answer == "hello" then
+    print("Hello, World!")
+else
+    print(`Input received: {answer}`)
+end
+
+print(`waited {wait(0.25)} seconds`)</code></pre>
+          </div>
+          <div class="callout">
+            <strong>Use a different variable name than <code>input</code>.</strong> Writing <code>local input = print(input)</code> shadows the global and gives you <code>nil</code>. Use <code>local answer = input("&gt; ")</code>.
+          </div>
+        </section>
+
+        <section class="guide-section" id="typewriter">
+          <h2>5. Typewriter text (pure Mite)</h2>
+          <p>There is no special typewriter global — you write it yourself with a function, <code>wait()</code>, and ANSI cursor codes.</p>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span>typewriter.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+local ESC = string.char(27)
+
+local function typeText(text: string, delay: number?)
+    local step = delay or 0.02
+    for i = 1, #text do
+        -- \r returns to column 0, ESC[1A moves up one line
+        -- because print() always appends a newline
+        print("\r" .. text:sub(1, i) .. ESC .. "[1A")
+        wait(step)
+    end
+    print("\r")
+end
+
+typeText("Hello Traveler!", 0.02)
+wait(0.5)
+typeText("Welcome to the world of Mite!", 0.02)</code></pre>
+          </div>
+          <p>Smaller <code>delay</code> values type faster. This works in terminals with ANSI support (VS Code integrated terminal, Windows Terminal). Don't name the function <code>type</code> — that's Luau's builtin type-inspection function.</p>
+        </section>
+
+        <section class="guide-section" id="classes">
+          <h2>6. Classes &amp; structs</h2>
+          <p>Mite adds C++-style class declarations directly in the interpreter. No transpiler, no separate preprocessor.</p>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span>classes.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+class Animal
+    name: string = "unknown"
+
+    function Animal:init(name: string)
+        self.name = name
+    end
+
+    function Animal:speak()
+        print(`{self.name} makes a sound`)
+    end
+end
+
+class Dog &lt; Animal
+    breed: string = "mixed"
+
+    function Dog:init(name: string, breed: string)
+        super.init(self, name)
+        self.breed = breed
+    end
+end
+
+local rex = Dog("Rex", "lab")
+rex:speak()</code></pre>
+          </div>
+          <ul>
+            <li><code>class Name &lt; Base</code> gives single inheritance; <code>super</code> is available in methods.</li>
+            <li><code>struct</code> uses the same syntax and sets <code>__kind = "struct"</code>.</li>
+            <li>Fields become defaults on <code>Name.fields</code>; methods live on <code>Name</code>.</li>
+            <li>Construct with <code>Name(...)</code> or <code>Name.new(...)</code>.</li>
+            <li><code>public:</code>, <code>private:</code>, and <code>protected:</code> labels are accepted as documentation.</li>
+          </ul>
+        </section>
+
+        <section class="guide-section" id="modules">
+          <h2>7. Multiple files / require</h2>
+          <p>Connect several <code>.mite</code> files with <code>require()</code>. Run one entry-point file and it loads the rest.</p>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span>typing.mite (module)</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>local ESC = string.char(27)
+local M = {}
+
+function M.typeText(text: string, delay: number?)
+    local step = delay or 0.02
+    for i = 1, #text do
+        print("\r" .. text:sub(1, i) .. ESC .. "[1A")
+        wait(step)
+    end
+    print("\r")
+end
+
+return M</code></pre>
+          </div>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span>main.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+local typing = require("./typing")
+
+typing.typeText("Hello Traveler!", 0.02)
+typing.typeText("Let's begin.", 0.02)</code></pre>
+          </div>
+          <ul>
+            <li><strong>No extension in the path:</strong> use <code>require("./typing")</code>, not <code>require("./typing.mite")</code>.</li>
+            <li>Paths are relative to the file doing the require, so keep related files together.</li>
+            <li>A folder with <code>init.mite</code> can be required by folder name: <code>require("./folder")</code>.</li>
+            <li>Each module is loaded once and cached. Multiple requires won't re-run it.</li>
+            <li>Modules must <code>return</code> a table (or value) for the caller to use.</li>
+          </ul>
+        </section>
+
+        <section class="guide-section" id="json">
+          <h2>8. JSON files</h2>
+          <p><code>require()</code> only loads <code>.mite</code> / <code>.lua</code> source. Mite has no built-in <code>json</code> library and no file I/O, so it cannot read a <code>.json</code> file directly.</p>
+          <p>The easy fix is to turn the JSON into a <code>.mite</code> module that returns a table:</p>
+          <div class="two-col">
+            <div class="code-window">
+              <div class="code-bar"><span>data.json (not loadable)</span><button class="copy" type="button">Copy</button></div>
+              <pre><code>{
+  "name": "Traveler",
+  "health": 100,
+  "alive": true
+}</code></pre>
+            </div>
+            <div class="code-window">
+              <div class="code-bar"><span>data.mite (works)</span><button class="copy" type="button">Copy</button></div>
+              <pre><code>return {
+    name = "Traveler",
+    health = 100,
+    alive = true,
+}</code></pre>
+            </div>
+          </div>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span>main.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+local data = require("./data")
+
+print(data.name)
+print(data.health)
+print(data.alive)</code></pre>
+          </div>
+          <p>Translate <code>"key": value</code> to <code>key = value</code>, <code>true</code>/<code>false</code> stay the same, and <code>null</code> becomes <code>nil</code>. If you need real JSON text, write a pure-Mite <code>json.mite</code> parser module and pass the JSON as a string.</p>
+        </section>
+
+        <section class="guide-section" id="not-included">
+          <h2>9. What's not included</h2>
+          <p>Mite is standalone Luau, not Roblox. These engine globals are intentionally absent:</p>
+          <div class="callout warning">
+            <code>game</code>, <code>Instance</code>, <code>task</code>, <code>script</code>, <code>workspace</code>, and other Roblox APIs do not exist. Use <code>wait(seconds)</code> instead of <code>task.wait()</code>.
+          </div>
+          <p>There is also no <code>io</code> library, no global <code>write</code>, and no <code>os.execute</code>. The <code>os</code> table only provides <code>clock</code>, <code>date</code>, <code>difftime</code>, and <code>time</code>.</p>
+        </section>
+
+        <section class="guide-section" id="mistakes">
+          <h2>10. Common mistakes</h2>
+          <table class="ref-table">
+            <thead><tr><th>Mistake</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td><code>local input = print(input)</code></td><td>Use another name: <code>local answer = input("&gt; ")</code>. The original assigns <code>print</code>'s return value (<code>nil</code>) and hides the global.</td></tr>
+              <tr><td><code>task.wait(1)</code></td><td>Use <code>wait(1)</code>. There is no <code>task</code> table in Mite.</td></tr>
+              <tr><td><code>require("./mod.mite")</code></td><td>Use <code>require("./mod")</code>. The runtime adds the extension.</td></tr>
+              <tr><td><code>function type(text)</code></td><td>Use a different name, e.g. <code>typeText</code>. <code>type</code> is Luau's builtin.</td></tr>
+              <tr><td>Typewriter text stacking on new lines</td><td>Use <code>\r</code> plus <code>ESC[1A</code> as shown in section 5, and run in an ANSI-capable terminal.</td></tr>
+              <tr><td>Warnings about unused variables</td><td>Actually use them, or prefix with <code>_</code> to silence <code>mite-analyze</code>.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="guide-section" id="reference">
+          <h2>11. Command &amp; shortcut reference</h2>
+          <table class="ref-table">
+            <thead><tr><th>Action</th><th>How</th></tr></thead>
+            <tbody>
+              <tr><td>Run the open file</td><td><kbd>Ctrl</kbd>+<kbd>F5</kbd> in VS Code, or <strong>▶ Run Mite</strong></td></tr>
+              <tr><td>Run selected code</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd></td></tr>
+              <tr><td>Analyze a script</td><td>VS Code Analyze command, or <code>mite-analyze file.mite</code></td></tr>
+              <tr><td>Run from terminal</td><td><code>mite file.mite</code></td></tr>
+              <tr><td>Start the REPL</td><td><code>mite</code> with no arguments</td></tr>
+              <tr><td>Compile to bytecode</td><td><code>mite-compile file.mite</code></td></tr>
+              <tr><td>Install location</td><td><code>%LOCALAPPDATA%\Mite\mite-runtime</code></td></tr>
+              <tr><td>Uninstall</td><td><code>uninstall-mite.cmd</code> in the install folder</td></tr>
+            </tbody>
+          </table>
+          <p class="note">Need something else? <a href="https://github.com/timetemple/Mite-Language">Open an issue on GitHub</a>.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="mite-logo.svg" alt="Mite logo">
+        <span>Mite</span>
+      </div>
+      <p>Luau syntax. C++ classes. Zero setup.</p>
+      <p class="muted"><a href="guides.html">Guides</a> · <a href="index.html">Home</a> · Built on Luau 0.748</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
