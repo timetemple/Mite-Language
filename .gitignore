@@ -1,0 +1,22 @@
+# Legacy reference only (not part of the Mite runtime)
+lua-master/
+
+# Unpatched Luau binaries shipped alongside the renamed ones
+mite-runtime/luau*.exe
+
+# Build artifacts
+*.obj
+*.o
+*.a
+*.lib
+*.pdb
+*.ilk
+*.exp
+build/
+out/
+
+# Editor / OS noise
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

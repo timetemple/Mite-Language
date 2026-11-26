@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mite — Luau syntax. C++ classes. Zero setup.</title>
+  <meta name="description" content="Mite is a scripting language powered by Luau with native class/struct syntax, Python-style input(), a one-click installer, and first-class VS Code integration.">
+  <link rel="icon" href="mite-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="Mite home">
+        <img src="mite-logo.svg" alt="Mite logo">
+        <span>Mite</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#examples">Language</a>
+        <a href="#install">Install</a>
+        <a class="nav-cta" href="downloads/MiteInstaller.exe">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="pill">Powered by Luau 0.748</span>
+          <h1>Luau syntax.<br><span class="gradient">C++ classes.</span><br>Zero setup.</h1>
+          <p class="lede">
+            Mite keeps everything you love about Luau and adds native
+            <code>class</code> / <code>struct</code> declarations, Python-style
+            <code>input()</code>, and a one-click installer. Write
+            <code>.mite</code> files in VS Code and press <kbd>Ctrl</kbd>+<kbd>F5</kbd>.
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="downloads/MiteInstaller.exe">Download Installer</a>
+            <a class="btn ghost" href="#examples">See the language</a>
+          </div>
+          <p class="note">Windows · No admin rights · No build tools required</p>
+        </div>
+        <div class="hero-art">
+          <img src="mite-logo.png" alt="Mite logo: a glowing mite assembled from code brackets">
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <h2>Everything Luau. Then more.</h2>
+        <p class="section-sub">Real Luau semantics, extended directly in the interpreter — not a transpiler and not just editor colors.</p>
+        <div class="cards">
+          <article class="card">
+            <div class="icon">&lt;/&gt;</div>
+            <h3>Luau at the core</h3>
+            <p><code>+=</code>, <code>continue</code>, type aliases, annotations, and string interpolation all execute for real.</p>
+          </article>
+          <article class="card">
+            <div class="icon">{ }</div>
+            <h3>Classes &amp; structs</h3>
+            <p><code>class</code>, <code>struct</code>, single inheritance, <code>super</code>, constructors, and access labels.</p>
+          </article>
+          <article class="card">
+            <div class="icon">&gt;_</div>
+            <h3>Native input()</h3>
+            <p>Python-style line input exposed as a plain Luau global. Works under <code>--!strict</code> too.</p>
+          </article>
+          <article class="card">
+            <div class="icon">▣</div>
+            <h3>VS Code ready</h3>
+            <p>Official Luau grammar adapted to <code>source.mite</code>, a Run button, analyzer, and REPL commands.</p>
+          </article>
+          <article class="card">
+            <div class="icon">↳</div>
+            <h3>.mite modules</h3>
+            <p><code>require("./mod")</code> loads <code>mod.mite</code>. File association means double-click just works.</p>
+          </article>
+          <article class="card">
+            <div class="icon">✓</div>
+            <h3>One-click install</h3>
+            <p>A self-contained installer sets up PATH, file association, VS Code extension, and settings for you.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section examples" id="examples">
+      <div class="container">
+        <h2>The language, in three snippets</h2>
+        <p class="section-sub">Same interpreter. Same runtime. Pick a tab.</p>
+        <div class="tabs" role="tablist" aria-label="Code examples">
+          <button class="tab active" role="tab" aria-selected="true" data-tab="classes">Classes</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="luau">Luau syntax</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="input">input()</button>
+        </div>
+
+        <div class="tab-panel active" id="panel-classes" role="tabpanel">
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span>classes.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>class Animal
+  name: string = "unknown"
+
+  function Animal:init(name: string)
+    self.name = name
+  end
+
+  function Animal:speak()
+    print(`{self.name} makes a sound`)
+  end
+end
+
+class Dog &lt; Animal
+  breed: string = "mixed"
+
+  function Dog:init(name: string, breed: string)
+    super.init(self, name)
+    self.breed = breed
+  end
+
+  function Dog:speak()
+    super.speak(self)
+    print(`{self.name} is a {self.breed}`)
+  end
+end
+
+local rex = Dog("Rex", "lab")
+rex:speak()</code></pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-luau" role="tabpanel">
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span>luau.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+type Point = { x: number, y: number }
+
+local origin: Point = { x = 0, y = 0 }
+local target: Point = { x = 3, y = 4 }
+local dx, dy = target.x - origin.x, target.y - origin.y
+local distance = math.sqrt(dx * dx + dy * dy)
+
+local count = 0
+while count &lt; 3 do
+  count += 1
+  if count == 2 then continue end
+  print(`[{count}] distance = {distance}`)
+end</code></pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-input" role="tabpanel">
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span>input.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+local name = input("What is your name? ")
+local age = input("How old are you? ")
+
+print(`Hello {name}, age {age}!`)
+print("input is a", type(input), "global")</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="container install-grid">
+        <div>
+          <h2>Up and running in a minute</h2>
+          <p class="section-sub">No terminal command lines to memorize.</p>
+          <ol class="steps">
+            <li><span>1</span><div><strong>Download</strong><p>Grab <code>MiteInstaller.exe</code> and double-click it.</p></div></li>
+            <li><span>2</span><div><strong>Open a file</strong><p>Double-click any <code>.mite</code> file, or open it in VS Code.</p></div></li>
+            <li><span>3</span><div><strong>Run</strong><p>Press <kbd>Ctrl</kbd>+<kbd>F5</kbd> or click <strong>▶ Run Mite</strong>.</p></div></li>
+          </ol>
+          <a class="btn primary wide" href="downloads/MiteInstaller.exe">Download MiteInstaller.exe</a>
+        </div>
+        <div class="install-card">
+          <h3>What the installer does</h3>
+          <ul>
+            <li>Copies the runtime to <code>%LOCALAPPDATA%\Mite</code></li>
+            <li>Adds it to your user <code>PATH</code></li>
+            <li>Associates <code>.mite</code> files (double-click to run)</li>
+            <li>Installs the VS Code language extension</li>
+            <li>Configures VS Code Run / Analyze commands</li>
+            <li>Drops a sample <code>welcome.mite</code> and this logo</li>
+          </ul>
+          <p class="note">Uninstall anytime with <code>uninstall-mite.cmd</code> in the install folder.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="mite-logo.svg" alt="Mite logo">
+        <span>Mite</span>
+      </div>
+      <p>Luau syntax. C++ classes. Zero setup.</p>
+      <p class="muted">Built on Luau 0.748 · Powered by the Mite runtime</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

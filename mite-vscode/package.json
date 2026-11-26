@@ -1,0 +1,132 @@
+{
+  "name": "mite-language",
+  "displayName": "Mite Language (Luau runtime + syntax)",
+  "description": "Run and type-check .mite files with the Luau-based Mite runtime, plus Luau syntax highlighting and theme.",
+  "version": "0.1.0",
+  "publisher": "mite",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:mite",
+    "onCommand:mite.runFile",
+    "onCommand:mite.runSelection",
+    "onCommand:mite.analyzeFile",
+    "onCommand:mite.openRepl"
+  ],
+  "categories": [
+    "Programming Languages",
+    "Themes"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "mite",
+        "aliases": [
+          "Mite",
+          "mite"
+        ],
+        "extensions": [
+          ".mite"
+        ],
+        "firstLine": "^#.*\\bmite\\b",
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "mite",
+        "scopeName": "source.mite",
+        "path": "./syntaxes/mite.tmLanguage.json"
+      }
+    ],
+    "themes": [
+      {
+        "label": "Mite Dark (Luau)",
+        "uiTheme": "vs-dark",
+        "path": "./themes/mite-dark-color-theme.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "mite.runFile",
+        "title": "Mite: Run File",
+        "icon": "$(play)"
+      },
+      {
+        "command": "mite.runSelection",
+        "title": "Mite: Run Selection",
+        "icon": "$(run-all)"
+      },
+      {
+        "command": "mite.analyzeFile",
+        "title": "Mite: Analyze File (type check)"
+      },
+      {
+        "command": "mite.openRepl",
+        "title": "Mite: Open REPL"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "mite.runFile",
+        "key": "ctrl+F5",
+        "when": "editorLangId == mite"
+      },
+      {
+        "command": "mite.runSelection",
+        "key": "ctrl+alt+r",
+        "when": "editorLangId == mite && editorHasSelection"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "mite.runFile",
+          "when": "editorLangId == mite",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "mite.runFile",
+          "when": "editorLangId == mite",
+          "group": "navigation@1"
+        },
+        {
+          "command": "mite.runSelection",
+          "when": "editorLangId == mite && editorHasSelection",
+          "group": "navigation@2"
+        },
+        {
+          "command": "mite.analyzeFile",
+          "when": "editorLangId == mite",
+          "group": "navigation@3"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "mite.runFile",
+          "when": "resourceLangId == mite",
+          "group": "navigation@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Mite",
+      "properties": {
+        "mite.interpreterPath": {
+          "type": "string",
+          "default": "mite",
+          "description": "Path to the Mite (Luau-based) interpreter used by Run File / Run Selection."
+        },
+        "mite.analyzerPath": {
+          "type": "string",
+          "default": "mite-analyze",
+          "description": "Path to the Mite type checker (luau-analyze) used by Analyze File."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mite programming language logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="55%" stop-color="#0e2a44"/>
+      <stop offset="100%" stop-color="#0f4c5c"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="9" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Badge -->
+  <rect width="512" height="512" rx="104" fill="url(#bg)"/>
+  <rect x="14" y="14" width="484" height="484" rx="92" fill="none" stroke="url(#accent)" stroke-width="3" opacity="0.55"/>
+
+  <!-- Mite creature assembled from code symbols -->
+  <g filter="url(#glow)">
+    <!-- Body: code-shaped hexagon -->
+    <path d="M256 118 L344 166 L344 262 L256 310 L168 262 L168 166 Z"
+          fill="url(#accent)" opacity="0.13"/>
+    <path d="M256 118 L344 166 L344 262 L256 310 L168 262 L168 166 Z"
+          fill="none" stroke="url(#accent)" stroke-width="6" stroke-linejoin="round"/>
+
+    <!-- Angle-bracket antennae -->
+    <path d="M206 146 L176 112 L206 86" fill="none" stroke="url(#accent)"
+          stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M306 146 L336 112 L306 86" fill="none" stroke="url(#accent)"
+          stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Eyes -->
+    <circle cx="222" cy="206" r="15" fill="#e0f2fe"/>
+    <circle cx="290" cy="206" r="15" fill="#e0f2fe"/>
+    <circle cx="222" cy="206" r="6" fill="#0b1220"/>
+    <circle cx="290" cy="206" r="6" fill="#0b1220"/>
+
+    <!-- Curly-brace legs -->
+    <text x="118" y="272" font-family="Consolas, 'Courier New', monospace"
+          font-size="72" font-weight="700" fill="url(#accent)">{</text>
+    <text x="360" y="272" font-family="Consolas, 'Courier New', monospace"
+          font-size="72" font-weight="700" fill="url(#accent)">}</text>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="256" y="402" text-anchor="middle"
+        font-family="Segoe UI, Arial, sans-serif" font-size="76" font-weight="700"
+        fill="#e0f2fe" letter-spacing="2">Mite</text>
+  <text x="256" y="444" text-anchor="middle"
+        font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="600"
+        fill="#38bdf8" letter-spacing="5">LUAU-POWERED</text>
+</svg>

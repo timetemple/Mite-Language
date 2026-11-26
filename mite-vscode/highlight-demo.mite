@@ -1,0 +1,59 @@
+-- Editor highlighting demo — runs with the Luau-based Mite runtime.
+--!strict
+
+type PointType = { x: number, y: number }
+
+class Animal
+  name: string = "unknown"
+
+  function Animal:init(name: string)
+    self.name = name
+  end
+
+  function Animal:speak()
+    print(`{self.name} makes a sound`)
+  end
+end
+
+class Dog < Animal
+  public:
+    breed: string = "mixed"
+
+  function Dog:init(name: string, breed: string)
+    super.init(self, name)
+    self.breed = breed
+  end
+
+  function Dog:speak(): string
+    super.speak(self)
+    return `{self.name} is a {self.breed}`
+  end
+end
+
+struct Vec2
+  x: number = 0
+  y: number = 0
+
+  function Vec2:init(x: number, y: number)
+    self.x, self.y = x, y
+  end
+
+  function Vec2:length(): number
+    return math.sqrt(self.x * self.x + self.y * self.y)
+  end
+end
+
+local rex = Dog("Rex", "lab")
+print(rex:speak())
+
+local v = Vec2(3, 4)
+print(`Vec2 length = {v:length()}`)
+print(Vec2.__kind, Dog.__kind, Animal.__name)
+
+-- Luau syntax still works unchanged.
+local answer = 42
+for i = 1, 2 do
+  print(`Hello World {i}`)
+end
+print(answer, string.format("%x", 0xff), 0b1010, -370.5)
+--[[ block comment ]]

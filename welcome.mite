@@ -1,0 +1,51 @@
+-- Welcome to Mite — Luau syntax plus C++-style classes and structs.
+-- Open this file in VS Code and press Ctrl+F5, or double-click it in Explorer.
+
+type Point = { x: number, y: number }
+
+local origin: Point = { x = 0, y = 0 }
+local target: Point = { x = 3, y = 4 }
+
+local dx, dy = target.x - origin.x, target.y - origin.y
+local distance = math.sqrt(dx * dx + dy * dy)
+print(`Distance from origin = {distance}`)
+
+-- Mite adds class / struct on top of Luau (built into the interpreter).
+class Animal
+  name: string = "unknown"
+
+  function Animal:init(name: string)
+    self.name = name
+  end
+
+  function Animal:speak()
+    print(`{self.name} makes a sound`)
+  end
+end
+
+class Dog < Animal
+  breed: string = "mixed"
+
+  function Dog:init(name: string, breed: string)
+    super.init(self, name)
+    self.breed = breed
+  end
+
+  function Dog:speak()
+    super.speak(self)
+    print(`{self.name} is a {self.breed}`)
+  end
+end
+
+local rex = Dog("Rex", "lab")
+rex:speak()
+
+-- Plain Luau syntax still works unchanged.
+local count = 0
+while count < 2 do
+  count += 1
+  if count == 2 then
+    continue
+  end
+  print("Luau syntax works: += and continue")
+end

@@ -1,0 +1,77 @@
+{
+  "name": "Mite Dark (Luau)",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#1e1e2e",
+    "editor.foreground": "#cdd6f4",
+    "editorLineNumber.foreground": "#585b70",
+    "editorLineNumber.activeForeground": "#cdd6f4",
+    "editorCursor.foreground": "#f5e0dc",
+    "editor.selectionBackground": "#45475a",
+    "editor.lineHighlightBackground": "#313244",
+    "sidebar.background": "#181825",
+    "activityBar.background": "#11111b"
+  },
+  "tokenColors": [
+    {
+      "scope": ["comment", "comment.line", "comment.block"],
+      "settings": { "foreground": "#6a9955", "fontStyle": "italic" }
+    },
+    {
+      "scope": ["meta.comment.directive", "comment.line.shebang"],
+      "settings": { "foreground": "#c586c0", "fontStyle": "bold" }
+    },
+    {
+      "scope": ["keyword", "keyword.control", "storage.type", "storage.modifier"],
+      "settings": { "foreground": "#c586c0" }
+    },
+    {
+      "scope": ["constant.language"],
+      "settings": { "foreground": "#569cd6" }
+    },
+    {
+      "scope": ["keyword.operator"],
+      "settings": { "foreground": "#d4d4d4" }
+    },
+    {
+      "scope": ["string", "string.quoted", "string.unquoted", "string.interpolated", "constant.character.escape"],
+      "settings": { "foreground": "#ce9178" }
+    },
+    {
+      "scope": ["meta.embedded.expression"],
+      "settings": { "foreground": "#cdd6f4" }
+    },
+    {
+      "scope": ["constant.numeric"],
+      "settings": { "foreground": "#b5cea8" }
+    },
+    {
+      "scope": ["entity.name.function", "support.function", "support.function.library"],
+      "settings": { "foreground": "#dcdcaa" }
+    },
+    {
+      "scope": ["support.class", "support.variable", "entity.name.type"],
+      "settings": { "foreground": "#4fc1ff" }
+    },
+    {
+      "scope": ["support.type.primitive", "keyword.operator.type"],
+      "settings": { "foreground": "#4ec9b0" }
+    },
+    {
+      "scope": ["support.constant", "variable.language.self", "variable.language.metamethod"],
+      "settings": { "foreground": "#569cd6" }
+    },
+    {
+      "scope": ["variable.other.constant"],
+      "settings": { "foreground": "#9cdcfe" }
+    },
+    {
+      "scope": ["entity.name.label"],
+      "settings": { "foreground": "#4ec9b0" }
+    },
+    {
+      "scope": ["punctuation"],
+      "settings": { "foreground": "#a9b1d6" }
+    }
+  ]
+}

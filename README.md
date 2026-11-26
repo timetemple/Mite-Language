@@ -1,0 +1,131 @@
+# Mite
+
+**Website:** https://timetemple.github.io/Mite-Language/ ·
+**Repository:** https://github.com/timetemple/Mite-Language
+
+Mite is a scripting language powered by **Luau 0.748** (Roblox's language).
+Scripts use the `.mite` extension. Luau syntax such as `+=`, `continue`, type
+aliases, type annotations and string interpolation works for real — not just
+for coloring. Mite also adds C++-style `class` / `struct` declarations on top
+of Luau — implemented directly in the rebuilt interpreter, not as a separate
+preprocessor.
+
+```lua
+class Animal
+  name: string = "unknown"
+
+  function Animal:init(name: string)
+    self.name = name
+  end
+
+  function Animal:speak()
+    print(self.name .. " makes a sound")
+  end
+end
+
+class Dog < Animal
+  breed: string = "mixed"
+
+  function Dog:init(name: string, breed: string)
+    super.init(self, name)
+    self.breed = breed
+  end
+end
+
+local d = Dog("Rex", "lab")
+d:speak()
+```
+
+`class Name < Base` supports single inheritance; `super` is available inside
+methods. `struct` uses the same syntax but sets `__kind = "struct"`. Fields
+become defaults on `Name.fields`, methods live on `Name`, and `Name(...)` /
+`Name.new(...)` construct instances. `public:`, `private:` and `protected:`
+labels are accepted as documentation.
+
+Mite also has a native `input()` global (Python-style, but plain Luau syntax):
+
+```lua
+local name = input("What is your name? ")
+print(`Hello, {name}!`)
+```
+
+It writes the optional prompt, reads one line from the terminal, and returns it
+as a string without the trailing newline. It works in scripts, the REPL, and
+`mite-analyze` under `--!strict`.
+
+## Install (recommended)
+
+Double-click:
+
+```
+MiteInstaller.exe
+```
+
+It is a self-contained Windows installer — no admin rights, no extra tools.
+It copies Mite to:
+
+```
+%LOCALAPPDATA%\Mite
+```
+
+and automatically:
+
+1. adds the runtime to your user PATH,
+2. associates `.mite` files with Mite (double-click to run),
+3. installs the VS Code extension,
+4. configures VS Code (theme, `*.mite` association, interpreter/analyzer paths),
+5. drops a runnable `welcome.mite` sample.
+
+After installing, open a `.mite` file in VS Code and press **Ctrl+F5** or click
+**▶ Run Mite** in the status bar. Output appears in a **Mite** terminal. The
+extension builds the command correctly for PowerShell, so you never need to
+type `&` yourself.
+
+To remove it later, run:
+
+```
+%LOCALAPPDATA%\Mite\uninstall-mite.cmd
+```
+
+## Running Mite
+
+- **VS Code:** open a `.mite` file → **Ctrl+F5** / **▶ Run Mite**. Also: **Mite: Run Selection** (`Ctrl+Alt+R`), **Mite: Analyze File**, **Mite: Open REPL**.
+- **Explorer:** double-click a `.mite` file. The window stays open until you press a key.
+- **New terminal:**
+  ```powershell
+  mite "hello 10x.mite"
+  mite-analyze "hello 10x.mite"
+  ```
+
+You never need to type quoted executable paths or know PowerShell's `&` rule.
+The installer writes the VS Code settings for you.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `MiteInstaller.exe` | Self-contained installer (start here) |
+| `install-mite.cmd` | Payload install script used by the installer |
+| `uninstall-mite.cmd` / `.ps1` | Payload uninstall scripts |
+| `mite-installer.sed` | IExpress recipe used to rebuild `MiteInstaller.exe` |
+| `setup-mite.cmd` / `.ps1` | Configures PATH, association, VSIX and VS Code settings |
+| `mite-runtime\mite.exe` | Mite interpreter (Luau CLI, patched for `.mite` modules) |
+| `mite-runtime\mite-analyze.exe` | Luau type checker |
+| `mite-runtime\mite-compile.exe` | Bytecode compiler |
+| `mite-runtime\mite-run-file.cmd` | Double-click launcher (keeps console open) |
+| `mite-vscode\` | VS Code extension source + highlighting demo |
+| `mite-language-0.1.0.vsix` | Installable VS Code extension package |
+| `mite-runtime-src\` | Patched Luau 0.748 source; see `MITE-PATCHES.md` for build steps |
+| `website\` | Landing page published to GitHub Pages |
+| `welcome.mite` | Sample script installed with Mite |
+| `lua-master\` | Legacy rebranded Lua 5.5 C source (reference only) |
+
+## Rebuilding the installer
+
+The EXE is built with Windows' built-in `iexpress.exe` from `mite-installer.sed`:
+
+```bat
+iexpress /N mite-installer.sed
+```
+
+Wait for `MiteInstaller.exe` to finish growing before distributing it.
