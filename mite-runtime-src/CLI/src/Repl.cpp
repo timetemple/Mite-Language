@@ -22,9 +22,11 @@
 
 #include "isocline.h"
 
+#include <chrono>
 #include <cstdio>
 #include <memory>
 #include <string>
+#include <thread>
 #include <string_view>
 
 #ifdef _WIN32
@@ -150,6 +152,23 @@ static int lua_input(lua_State* L)
     return 1;
 }
 
+// Mite: Roblox-style wait(duration) exposed as a plain Luau global.
+// Sleeps for the given number of seconds (negative durations are treated as
+// zero) and returns the elapsed time in seconds.
+static int lua_wait(lua_State* L)
+{
+    double seconds = luaL_optnumber(L, 1, 0.0);
+    if (seconds < 0.0)
+        seconds = 0.0;
+
+    auto start = std::chrono::steady_clock::now();
+    std::this_thread::sleep_for(std::chrono::duration<double>(seconds));
+    auto elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - start);
+
+    lua_pushnumber(L, elapsed.count());
+    return 1;
+}
+
 static int lua_collectgarbage(lua_State* L)
 {
     const char* option = luaL_optstring(L, 1, "collect");
@@ -248,6 +267,7 @@ void setupState(lua_State* L)
     static const luaL_Reg funcs[] = {
         {"loadstring", lua_loadstring},
         {"input", lua_input},
+        {"wait", lua_wait},
         {"collectgarbage", lua_collectgarbage},
 #ifdef CALLGRIND
         {"callgrind", lua_callgrind},

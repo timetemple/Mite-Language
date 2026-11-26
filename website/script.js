@@ -9,7 +9,7 @@ const KEYWORDS = new Set([
 ]);
 const TYPES = new Set(['string', 'number', 'boolean', 'any', 'unknown', 'never']);
 const BUILTINS = new Set([
-  'print', 'input', 'require', 'pairs', 'ipairs', 'next', 'select',
+  'print', 'input', 'wait', 'require', 'pairs', 'ipairs', 'next', 'select',
   'setmetatable', 'getmetatable', 'rawget', 'rawset', 'rawequal', 'rawlen',
   'tonumber', 'tostring', 'type', 'typeof', 'pcall', 'xpcall', 'error',
   'assert', 'gcinfo', 'collectgarbage', 'unpack'

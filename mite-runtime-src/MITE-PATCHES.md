@@ -10,17 +10,19 @@ analyzer, and compiler are stock Luau except for the changes below.
 | --- | --- |
 | `CLI/src/MiteSyntax.cpp` (new) | Source expansion pass that turns `class` / `struct` declarations into analyzer-safe plain Luau (`Name = setmetatable(Name, ...) :: any`, dot functions with explicit `self`, generated constructors, `super`, etc.). |
 | `CLI/include/Luau/MiteSyntax.h` (new) | Public `Mite::applySyntax(source)` declaration. |
-| `CLI/src/Repl.cpp` | Runs `Mite::applySyntax()` before compiling scripts, `loadstring`, REPL input, and `require`d files; registers the native global `input(prompt?)`; uses `.mite` history and path strings. |
+| `CLI/src/Repl.cpp` | Runs `Mite::applySyntax()` before compiling scripts, `loadstring`, REPL input, and `require`d files; registers the native globals `input(prompt?)` and `wait(duration?)`; uses `.mite` history and path strings. |
 | `CLI/src/ReplRequirer.cpp` | Applies the same expansion when loading required modules. |
 | `CLI/src/Analyze.cpp` | Applies the expansion before type checking. |
 | `CLI/src/Compile.cpp` | Applies the expansion before bytecode compilation. |
 | `CLI/src/VfsNavigator.cpp` | Adds `.mite` / `init.mite` as resolvable module suffixes. |
 | `CLI/src/FileUtils.cpp` | Treats `.mite` like `.lua` where file extensions are inspected. |
-| `Analysis/src/EmbeddedBuiltinDefinitions.cpp` | Declares `input(prompt: string?): string` for the analyzer so `--!strict` accepts it. |
+| `Analysis/src/EmbeddedBuiltinDefinitions.cpp` | Declares `input(prompt: string?): string` and `wait(duration: number?): number` for the analyzer so `--!strict` accepts them. |
 
-No Roblox engine globals (`game`, `Instance`, …) are added. `input()` is a
-plain global function that reads one line from stdin, strips the trailing
-newline, and returns `""` at EOF.
+No Roblox engine globals (`game`, `Instance`, `task`, …) are added. `input()`
+is a plain global function that reads one line from stdin, strips the trailing
+newline, and returns `""` at EOF. `wait(duration)` sleeps for that many seconds
+and returns the elapsed time; it provides Roblox-style delays without the
+Roblox engine.
 
 ## Building on Windows
 

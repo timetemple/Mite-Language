@@ -44,15 +44,21 @@ become defaults on `Name.fields`, methods live on `Name`, and `Name(...)` /
 `Name.new(...)` construct instances. `public:`, `private:` and `protected:`
 labels are accepted as documentation.
 
-Mite also has a native `input()` global (Python-style, but plain Luau syntax):
+Mite also has native `input()` and `wait()` globals — Python-style input and
+Roblox-style delay, but plain Luau syntax:
 
 ```lua
 local name = input("What is your name? ")
 print(`Hello, {name}!`)
+wait(1)
 ```
 
-It writes the optional prompt, reads one line from the terminal, and returns it
-as a string without the trailing newline. It works in scripts, the REPL, and
+`input()` writes the optional prompt, reads one line from the terminal, and
+returns it as a string without the trailing newline (or `""` at EOF).
+`wait(duration)` sleeps for `duration` seconds (negative values are treated as
+zero) and returns the elapsed time. Unlike `task.wait()`, it is a plain global
+and needs no Roblox engine — Roblox APIs such as `task`, `game`, and `Instance`
+are not available in Mite. Both globals work in scripts, the REPL, and
 `mite-analyze` under `--!strict`.
 
 ## Install (recommended)
