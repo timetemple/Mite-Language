@@ -1,5 +1,7 @@
 # Mite
 
+![Deploy website](https://github.com/timetemple/Mite-Language/actions/workflows/pages.yml/badge.svg)
+
 **Website:** https://timetemple.github.io/Mite-Language/ ·
 **Repository:** https://github.com/timetemple/Mite-Language
 
