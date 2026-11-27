@@ -160,6 +160,68 @@ std::vector<std::string> tokens(const std::string& line)
     return result;
 }
 
+bool passCanPrecede(const std::string& token)
+{
+    return token == "then" || token == "do" || token == "else" || token == "repeat" ||
+           token == ";" || token == ")" || token == "}";
+}
+
+bool passCanFollow(const std::string& token)
+{
+    return token == "end" || token == "else" || token == "elseif" || token == "until" ||
+           token == ";" || token == ")" || token == "}";
+}
+
+// Blank `pass` only when it sits at a statement boundary in unmasked code.
+// Strings and comments are already spaces in `masked`, and token boundaries
+// keep `password`, `bypass`, and `obj.pass` untouched.
+void stripPassStatements(const std::string& masked, std::string& out)
+{
+    struct Token
+    {
+        std::string text;
+        size_t start;
+        size_t end;
+    };
+
+    std::vector<Token> toks;
+    for (size_t i = 0; i < masked.size();)
+    {
+        unsigned char c = static_cast<unsigned char>(masked[i]);
+        if (std::isalpha(c) || masked[i] == '_')
+        {
+            size_t start = i++;
+            while (i < masked.size())
+            {
+                unsigned char d = static_cast<unsigned char>(masked[i]);
+                if (!std::isalnum(d) && masked[i] != '_')
+                    break;
+                ++i;
+            }
+            toks.push_back({masked.substr(start, i - start), start, i});
+        }
+        else if (!std::isspace(c))
+        {
+            toks.push_back({std::string(1, masked[i]), i, i + 1});
+            ++i;
+        }
+        else
+        {
+            ++i;
+        }
+    }
+
+    for (size_t k = 0; k < toks.size(); ++k)
+    {
+        if (toks[k].text != "pass")
+            continue;
+        bool beforeOk = k == 0 || passCanPrecede(toks[k - 1].text);
+        bool afterOk = k + 1 == toks.size() || passCanFollow(toks[k + 1].text);
+        if (beforeOk && afterOk)
+            blank(out, toks[k].start, toks[k].end);
+    }
+}
+
 int blockDelta(const std::string& masked)
 {
     std::vector<std::string> t = tokens(masked);
@@ -558,14 +620,9 @@ std::string applySyntax(const std::string& source)
     }
 
     // `pass` is a no-op statement. Applied last so class/struct bodies cannot
-    // reintroduce it. Only a whole masked line can match, so strings,
-    // comments, `password`, `bypass`, and member names are untouched.
-    static const std::regex passPattern(R"(^\s*pass\s*;?\s*$)");
+    // reintroduce it; masked lines protect strings and comments.
     for (size_t i = 0; i < lines.size(); ++i)
-    {
-        if (std::regex_match(masked[i], passPattern))
-            blank(out[i], 0, out[i].size());
-    }
+        stripPassStatements(masked[i], out[i]);
 
     return joinLines(out);
 }

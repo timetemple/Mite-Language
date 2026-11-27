@@ -1,0 +1,11 @@
+--!strict
+-- pass also works as a one-line statement inside blocks.
+local x = true
+if x then pass end
+for i in range(3) do pass end
+if not x then pass else pass end
+function noop() pass end
+repeat pass until true
+
+assert(noop() == nil)
+print("inline pass ok")

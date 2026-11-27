@@ -1,0 +1,24 @@
+--!strict
+-- Script-local definitions of all five builtin names keep working.
+local function range(n: number): number
+    return n + 1
+end
+local function len(x: string): number
+    return 99
+end
+local function str(x: number): string
+    return "x"
+end
+local function int(x: string): number
+    return 7
+end
+local function float(x: string): number
+    return 1.5
+end
+
+assert(range(1) == 2)
+assert(len("a") == 99)
+assert(str(1) == "x")
+assert(int("a") == 7)
+assert(float("a") == 1.5)
+print("builtin redefine ok")

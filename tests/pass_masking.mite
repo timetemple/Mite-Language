@@ -1,0 +1,19 @@
+--!strict
+-- Strings and comments containing pass, class, super:, and -- stay untouched.
+local a = "pass class super:init(name) -- not code"
+local b = 'pass'
+local c = `pass {1}`
+local d = [[pass
+class Foo
+super:init(name)
+-- pass comment
+]]
+-- pass class Foo super:init(name) -- still a comment
+local t = {pass = 7}
+
+assert(a == "pass class super:init(name) -- not code")
+assert(b == "pass")
+assert(c == "pass 1")
+assert(d == "pass\nclass Foo\nsuper:init(name)\n-- pass comment\n")
+assert(t.pass == 7)
+print("pass masking ok")

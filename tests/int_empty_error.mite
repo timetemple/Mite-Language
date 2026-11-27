@@ -1,0 +1,3 @@
+-- expect: run-error
+-- An empty string is not a number and must error clearly.
+print(int(""))
