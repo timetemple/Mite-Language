@@ -124,6 +124,14 @@ assert(int(-3.9) == -3)
 assert(int("42") == 42)
 ```
 
+`float(x)` converts numbers and numeric strings to floating-point values
+without truncating, and gives a clear error for invalid strings:
+
+```lua
+assert(float(3.9) == 3.9)
+assert(float("-2.5") == -2.5)
+```
+
 ## Install (recommended)
 
 Double-click:

@@ -203,7 +203,7 @@ print("typeof p:", typeof(p))</code></pre>
 
         <section class="guide-section" id="globals">
           <h2>4. Native globals</h2>
-          <p>These globals work in scripts, the REPL, and <code>mite-analyze --!strict</code>. <code>input()</code>, <code>wait()</code>, <code>range()</code>, <code>len()</code>, <code>str()</code>, and <code>int()</code> are added by Mite; <code>print()</code> is Luau's own.</p>
+          <p>These globals work in scripts, the REPL, and <code>mite-analyze --!strict</code>. <code>input()</code>, <code>wait()</code>, <code>range()</code>, <code>len()</code>, <code>str()</code>, <code>int()</code>, and <code>float()</code> are added by Mite; <code>print()</code> is Luau's own.</p>
           <table class="ref-table">
             <thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead>
             <tbody>
@@ -214,6 +214,7 @@ print("typeof p:", typeof(p))</code></pre>
               <tr id="len"><td><code>len(x)</code></td><td>Returns the byte length of a string, the element count of an array, or the number of entries in a dictionary-style table. Other values produce a clear error.</td></tr>
               <tr id="str"><td><code>str(x)</code></td><td>A shorter name for <code>tostring(x)</code>, including <code>__tostring</code> metamethods.</td></tr>
               <tr id="int"><td><code>int(x)</code></td><td>Truncates numbers toward zero and parses numeric strings. Invalid strings and other values produce a clear error.</td></tr>
+              <tr id="float"><td><code>float(x)</code></td><td>Converts numbers and numeric strings to floating-point values. Invalid strings produce a clear error.</td></tr>
             </tbody>
           </table>
           <div class="code-window">

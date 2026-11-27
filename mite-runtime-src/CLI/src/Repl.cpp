@@ -327,6 +327,37 @@ static int lua_int(lua_State* L)
     return 1;
 }
 
+// Mite: float(x) converts numbers and numeric strings to doubles.
+static int lua_float(lua_State* L)
+{
+    if (lua_gettop(L) < 1)
+        luaL_error(L, "float expects one argument");
+
+    int tp = lua_type(L, 1);
+    double value = 0.0;
+    if (tp == LUA_TNUMBER)
+    {
+        value = lua_tonumber(L, 1);
+    }
+    else if (tp == LUA_TSTRING)
+    {
+        const char* text = lua_tostring(L, 1);
+        char* end = nullptr;
+        value = std::strtod(text, &end);
+        while (std::isspace(static_cast<unsigned char>(*end)))
+            ++end;
+        if (end == text || *end != '\0')
+            luaL_error(L, "float: invalid numeric string '%s'", text);
+    }
+    else
+    {
+        luaL_error(L, "float expects a number or numeric string, got %s", lua_typename(L, tp));
+    }
+
+    lua_pushnumber(L, value);
+    return 1;
+}
+
 static int lua_collectgarbage(lua_State* L)
 {
     const char* option = luaL_optstring(L, 1, "collect");
@@ -430,6 +461,7 @@ void setupState(lua_State* L)
         {"len", lua_len},
         {"str", lua_str},
         {"int", lua_int},
+        {"float", lua_float},
         {"collectgarbage", lua_collectgarbage},
 #ifdef CALLGRIND
         {"callgrind", lua_callgrind},

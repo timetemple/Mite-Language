@@ -166,6 +166,8 @@ declare function str<T>(value: T): string
 
 declare function int(x: number | string): number
 
+declare function float(x: number | string): number
+
 declare function type<T>(value: T): string
 declare function typeof<T>(value: T): string
 
@@ -627,6 +629,7 @@ static void buildBaseDefinitions(TypeDefBuilder& builder)
     builder.declareFunction("len", {}, {{"x", "string | {any} | {[string]: any}"}}, "number");
     builder.declareFunction("str", {"T"}, {{"value", "T"}}, "string");
     builder.declareFunction("int", {}, {{"x", "number | string"}}, "number");
+    builder.declareFunction("float", {}, {{"x", "number | string"}}, "number");
     builder.declareFunction("type", {"T"}, {{"value", "T"}}, "string");
     builder.declareFunction("typeof", {"T"}, {{"value", "T"}}, "string");
     builder.declareFunction("assert", {"T"}, {{"value", "T"}, {"errorMessage", "string?"}}, "T");

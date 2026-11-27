@@ -1,0 +1,5 @@
+--!strict
+-- A script-local float must still shadow the global.
+local float = "my float"
+assert(float == "my float")
+print(`shadow ok: {float}`)

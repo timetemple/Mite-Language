@@ -1,0 +1,6 @@
+--!strict
+-- expect: analyze-error
+-- Tables are not valid float() arguments.
+if false then
+    float({})
+end

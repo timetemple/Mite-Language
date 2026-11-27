@@ -1,0 +1,10 @@
+--!strict
+-- float() converts numbers and numeric strings without truncating.
+assert(float(3.9) == 3.9)
+assert(float(3) == 3)
+assert(float(0) == 0)
+assert(float("-2.5") == -2.5)
+assert(float("  4.5  ") == 4.5)
+assert(math.abs(float("1e-2") - 0.01) < 1e-9)
+
+print("float ok")

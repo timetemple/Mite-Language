@@ -1,0 +1,3 @@
+-- expect: run-error
+-- Invalid numeric strings must error clearly instead of returning nil.
+print(float("abc"))
