@@ -1,0 +1,28 @@
+--!strict
+-- Normal use: colon-style super calls must initialize/forward to the instance.
+class Base
+  name: string = ""
+
+  function Base:init(name: string)
+    self.name = name
+  end
+
+  function Base:label(): string
+    return "base:" .. self.name
+  end
+end
+
+class Child < Base
+  function Child:init(name: string)
+    super:init(name)
+  end
+
+  function Child:label(): string
+    return "child:" .. super:label()
+  end
+end
+
+local c = Child("Rex")
+assert(c.name == "Rex", "super:init did not initialize the instance")
+assert(c:label() == "child:base:Rex", "super:label did not forward the instance")
+print("super colon ok")

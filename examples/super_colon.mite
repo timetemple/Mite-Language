@@ -1,0 +1,21 @@
+--!strict
+-- Both styles work; the colon style forwards `self` for you.
+class Animal
+  name: string = ""
+
+  function Animal:init(name: string)
+    self.name = name
+  end
+end
+
+class Dog < Animal
+  bark: string = "woof"
+
+  function Dog:init(name: string, bark: string)
+    super:init(name)
+    self.bark = bark
+  end
+end
+
+local rex = Dog("Rex", "loud woof")
+print(`{rex.name} says {rex.bark}`)

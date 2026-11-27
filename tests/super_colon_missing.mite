@@ -1,0 +1,18 @@
+--!strict
+-- expect: run-error
+-- Error case: a missing parent method still fails clearly at runtime.
+class Base
+  name: string = ""
+  function Base:init(name: string)
+    self.name = name
+  end
+end
+
+class Child < Base
+  function Child:init(name: string)
+    super:missing(name)
+  end
+end
+
+local c = Child("Rex")
+print(c.name)

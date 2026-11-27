@@ -108,8 +108,8 @@ std::string maskLine(const std::string& line, ScanState& state)
                     i += 2;
                     continue;
                 }
-                blank(out, i, i + 1);
                 char c = out[i];
+                blank(out, i, i + 1);
                 ++i;
                 if (c == quote)
                     break;
@@ -210,10 +210,16 @@ std::vector<std::string> splitLines(const std::string& source)
         size_t end = source.find('\n', start);
         if (end == std::string::npos)
         {
-            lines.push_back(source.substr(start));
+            std::string line = source.substr(start);
+            if (!line.empty() && line.back() == '\r')
+                line.pop_back();
+            lines.push_back(line);
             break;
         }
-        lines.push_back(source.substr(start, end - start));
+        std::string line = source.substr(start, end - start);
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back(); // Normalize CRLF so trailing patterns still match.
+        lines.push_back(line);
         start = end + 1;
     }
     return lines;
@@ -248,6 +254,81 @@ std::string indentation(const std::string& line)
     while (i < line.size() && (line[i] == ' ' || line[i] == '\t'))
         ++i;
     return line.substr(0, i);
+}
+
+// `super:method(args)` is sugar for calling a parent method on the current
+// instance. Rewrite it to `super.method(self, args)` before the field patterns
+// run: otherwise a bare `super:name(...)` line looks like a typed field and is
+// silently replaced with a default of nil.
+std::string rewriteSuperCalls(const std::string& line, const std::string& masked)
+{
+    std::string out;
+    out.reserve(line.size() + 8);
+
+    size_t i = 0;
+    while (i < line.size())
+    {
+        bool boundary = i == 0 || !(std::isalnum(static_cast<unsigned char>(line[i - 1])) ||
+                                    line[i - 1] == '_' || line[i - 1] == '.');
+        if (masked[i] == line[i] && boundary && line.compare(i, 5, "super") == 0)
+        {
+            size_t p = i + 5;
+            while (p < masked.size() && std::isspace(static_cast<unsigned char>(masked[p])))
+                ++p;
+
+            if (p < masked.size() && masked[p] == ':')
+            {
+                ++p;
+                while (p < masked.size() && std::isspace(static_cast<unsigned char>(masked[p])))
+                    ++p;
+
+                size_t nameStart = p;
+                while (p < masked.size() &&
+                       (std::isalnum(static_cast<unsigned char>(masked[p])) || masked[p] == '_'))
+                    ++p;
+
+                if (p > nameStart)
+                {
+                    std::string method = masked.substr(nameStart, p - nameStart);
+                    while (p < masked.size() && std::isspace(static_cast<unsigned char>(masked[p])))
+                        ++p;
+
+                    if (p < masked.size() && masked[p] == '(')
+                    {
+                        size_t open = p;
+                        size_t close = std::string::npos;
+                        int depth = 0;
+                        for (size_t q = open; q < masked.size(); ++q)
+                        {
+                            if (masked[q] == '(')
+                                ++depth;
+                            else if (masked[q] == ')' && --depth == 0)
+                            {
+                                close = q;
+                                break;
+                            }
+                        }
+
+                        if (close != std::string::npos)
+                        {
+                            std::string args = trim(line.substr(open + 1, close - open - 1));
+                            out += "super." + method + "(self";
+                            if (!args.empty())
+                                out += ", " + args;
+                            out += ")";
+                            i = close + 1;
+                            continue;
+                        }
+                    }
+                }
+            }
+        }
+
+        out += line[i];
+        ++i;
+    }
+
+    return out;
 }
 
 } // namespace
@@ -322,6 +403,8 @@ std::string applySyntax(const std::string& source)
         for (size_t j = i + 1; j < endLine; ++j)
         {
             std::string bodyIndent = indentation(lines[j]);
+            std::string bodyLine = rewriteSuperCalls(lines[j], masked[j]);
+            out[j] = bodyLine;
 
             if (std::regex_match(masked[j], accessPattern))
             {
@@ -331,7 +414,7 @@ std::string applySyntax(const std::string& source)
             }
 
             std::smatch method;
-            if (std::regex_match(lines[j], method, methodPattern))
+            if (std::regex_match(bodyLine, method, methodPattern))
             {
                 std::string owner = method[1].str();
                 std::string sep = method[2].str();
@@ -355,7 +438,7 @@ std::string applySyntax(const std::string& source)
             }
 
             std::smatch field;
-            if (std::regex_match(lines[j], field, defaultFieldPattern))
+            if (std::regex_match(bodyLine, field, defaultFieldPattern))
             {
                 std::string fname = field[1].str();
                 std::string value = trim(field[2].str());
@@ -366,7 +449,7 @@ std::string applySyntax(const std::string& source)
                 }
             }
 
-            if (std::regex_match(lines[j], field, typedFieldPattern))
+            if (std::regex_match(bodyLine, field, typedFieldPattern))
             {
                 std::string fname = field[1].str();
                 if (!isReserved(fname))

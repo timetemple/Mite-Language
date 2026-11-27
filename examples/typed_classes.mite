@@ -1,0 +1,21 @@
+--!strict
+-- Fields declared in a class are type-checked inside its methods.
+class Counter
+  value: number = 0
+
+  function Counter:init(start: number)
+    self.value = start
+  end
+
+  function Counter:add(n: number)
+    self.value += n
+  end
+
+  function Counter:get(): number
+    return self.value
+  end
+end
+
+local c = Counter(10)
+c:add(5)
+print(`counter = {c:get()}`)

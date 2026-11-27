@@ -1,0 +1,42 @@
+--!strict
+-- Baseline regression: plain Luau plus the original class/struct syntax.
+type Point = { x: number, y: number }
+
+local a: Point = { x = 3, y = 4 }
+print(`distance = {math.sqrt(a.x * a.x + a.y * a.y)}`)
+
+class Animal
+  name: string = "unknown"
+
+  function Animal:init(name: string)
+    self.name = name
+  end
+
+  function Animal:speak()
+    print(`{self.name} makes a sound`)
+  end
+end
+
+class Dog < Animal
+  breed: string = "mixed"
+
+  function Dog:init(name: string, breed: string)
+    super.init(self, name)
+    self.breed = breed
+  end
+
+  function Dog:speak()
+    super.speak(self)
+    print(`{self.name} is a {self.breed}`)
+  end
+end
+
+local rex = Dog("Rex", "lab")
+rex:speak()
+
+local count = 0
+while count < 2 do
+  count += 1
+  if count == 2 then continue end
+end
+print(`baseline ok: {count}`)

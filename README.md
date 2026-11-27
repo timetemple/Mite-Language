@@ -39,7 +39,19 @@ d:speak()
 ```
 
 `class Name < Base` supports single inheritance; `super` is available inside
-methods. `struct` uses the same syntax but sets `__kind = "struct"`. Fields
+methods. Parent methods can be called either as `super.method(self, ...)` or
+with colon sugar, `super:method(...)`, which forwards `self` for you:
+
+```lua
+class Dog < Animal
+  function Dog:init(name: string, breed: string)
+    super:init(name) -- same as super.init(self, name)
+    self.breed = breed
+  end
+end
+```
+
+`struct` uses the same syntax but sets `__kind = "struct"`. Fields
 become defaults on `Name.fields`, methods live on `Name`, and `Name(...)` /
 `Name.new(...)` construct instances. `public:`, `private:` and `protected:`
 labels are accepted as documentation.

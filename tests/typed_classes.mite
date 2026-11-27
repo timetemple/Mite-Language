@@ -1,0 +1,33 @@
+--!strict
+-- Normal use: declared fields and methods keep their types after expansion.
+class Person
+  name: string = ""
+  age: number = 0
+
+  function Person:init(name: string, age: number)
+    self.name = name
+    self.age = age
+  end
+
+  function Person:describe(): string
+    return `{self.name} ({self.age})`
+  end
+end
+
+class Employee < Person
+  title: string = ""
+
+  function Employee:init(name: string, age: number, title: string)
+    super.init(self, name, age)
+    self.title = title
+  end
+end
+
+local p = Person("Ada", 36)
+assert(p.name == "Ada")
+assert(p:describe() == "Ada (36)")
+
+local e = Employee("Grace", 45, "Captain")
+assert(e.name == "Grace")
+assert(e:describe() == "Grace (45)")
+print("typed classes ok")

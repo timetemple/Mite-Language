@@ -1,0 +1,17 @@
+--!strict
+-- expect: analyze-error
+-- Error case: a misspelled field on a typed instance must be reported.
+class Person
+  name: string = ""
+
+  function Person:init(name: string)
+    self.name = name
+  end
+
+  function Person:say()
+    print(self.nmae)
+  end
+end
+
+local p = Person("Ada")
+p:say()

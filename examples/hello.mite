@@ -1,0 +1,6 @@
+--!strict
+-- Smallest Mite program: plain Luau syntax with a native global.
+print("Hello from Mite!")
+wait(0.1)
+local name = input("Your name: ")
+print(`Nice to meet you, {name}!`)
