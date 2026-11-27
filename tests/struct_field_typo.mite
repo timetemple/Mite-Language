@@ -1,0 +1,19 @@
+--!strict
+-- expect: analyze-error
+-- Error case: struct self types are checked just like class self types.
+struct Vec2
+  x: number = 0
+  y: number = 0
+
+  function Vec2:init(x: number, y: number)
+    self.x = x
+    self.y = y
+  end
+
+  function Vec2:sum(): number
+    return self.x + self.yy
+  end
+end
+
+local v = Vec2(1, 2)
+print(v:sum())

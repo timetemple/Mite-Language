@@ -56,6 +56,14 @@ become defaults on `Name.fields`, methods live on `Name`, and `Name(...)` /
 `Name.new(...)` construct instances. `public:`, `private:` and `protected:`
 labels are accepted as documentation.
 
+Under `--!strict`, Mite generates a type for each class and struct from its
+declared fields and methods and uses it as the type of `self` inside methods.
+Misspelled field or method names on `self` are therefore analyzer errors, and a
+subclass's generated type includes its parent's fields and methods. **This is
+an analyzer behavior change:** code that previously passed `--!strict` with an
+undeclared `self` field will now fail analysis. Runtime behavior is unchanged,
+and files without `--!strict` are not affected.
+
 Mite also has native `input()` and `wait()` globals — Python-style input and
 Roblox-style delay, but plain Luau syntax:
 

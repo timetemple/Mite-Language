@@ -1,0 +1,14 @@
+--!strict
+-- A class with no fields still gets a usable self type for its methods.
+class Marker
+  function Marker:init()
+  end
+
+  function Marker:describe(): string
+    return "marker"
+  end
+end
+
+local m = Marker()
+assert(m:describe() == "marker")
+print("empty class ok")

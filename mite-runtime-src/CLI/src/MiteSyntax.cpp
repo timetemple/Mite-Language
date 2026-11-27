@@ -3,8 +3,10 @@
 #include "Luau/MiteSyntax.h"
 
 #include <cctype>
+#include <map>
 #include <regex>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace Mite
@@ -331,6 +333,45 @@ std::string rewriteSuperCalls(const std::string& line, const std::string& masked
     return out;
 }
 
+std::string selfTypeAlias(const std::string& name)
+{
+    std::string safe = name;
+    for (char& c : safe)
+    {
+        if (c == '.')
+            c = '_';
+    }
+    return "__MiteSelf_" + safe;
+}
+
+std::string stripTrailingComment(const std::string& text)
+{
+    size_t p = text.find("--");
+    return trim(p == std::string::npos ? text : text.substr(0, p));
+}
+
+std::string declaredFieldType(const std::string& line)
+{
+    static const std::regex typedDefault(R"(^\s*[A-Za-z_][A-Za-z0-9_]*\s*:\s*([^=]+?)\s*=\s*.*$)");
+    static const std::regex typedOnly(R"(^\s*[A-Za-z_][A-Za-z0-9_]*\s*:\s*([^=]+)$)");
+    std::smatch m;
+    if (std::regex_match(line, m, typedDefault))
+        return trim(stripTrailingComment(m[1].str()));
+    if (std::regex_match(line, m, typedOnly))
+        return trim(stripTrailingComment(m[1].str()));
+    return "any";
+}
+
+std::string methodReturnType(const std::string& trailing)
+{
+    std::string text = stripTrailingComment(trailing);
+    if (text.empty())
+        return "any";
+    if (text[0] == ':')
+        text = trim(text.substr(1));
+    return text.empty() ? "any" : text;
+}
+
 } // namespace
 
 std::string applySyntax(const std::string& source)
@@ -343,6 +384,10 @@ std::string applySyntax(const std::string& source)
 
     std::vector<std::string> out = lines;
 
+    // Generated self types. Subclasses start from a copy of their parent's
+    // members because Luau type aliases have no inheritance.
+    std::unordered_map<std::string, std::map<std::string, std::string>> selfTypes;
+
     static const std::regex headerPattern(
         R"(^\s*(class|struct)\s+([A-Za-z_][A-Za-z0-9_.]*)\s*(?:<\s*([A-Za-z_][A-Za-z0-9_.]*)\s*)?$)"
     );
@@ -352,6 +397,9 @@ std::string applySyntax(const std::string& source)
     );
     static const std::regex typedFieldPattern(
         R"(^\s*([A-Za-z_][A-Za-z0-9_]*)\s*:\s*[^=]+$)"
+    );
+    static const std::regex colonCallPattern(
+        R"(^\s*[A-Za-z_][A-Za-z0-9_]*\s*:\s*[A-Za-z_][A-Za-z0-9_]*\s*\(.*\)\s*$)"
     );
     static const std::regex methodPattern(
         R"(^\s*function\s+([A-Za-z_][A-Za-z0-9_.]*)([:.])([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*(.*)$)"
@@ -367,6 +415,12 @@ std::string applySyntax(const std::string& source)
         std::string name = header[2].str();
         std::string base = header[3].matched ? header[3].str() : std::string();
         std::string indent = indentation(lines[i]);
+        std::string alias = selfTypeAlias(name);
+
+        std::map<std::string, std::string> members;
+        auto parent = selfTypes.find(base);
+        if (!base.empty() && parent != selfTypes.end())
+            members = parent->second;
 
         // Find the matching `end`, ignoring ends inside nested Luau blocks.
         size_t endLine = std::string::npos;
@@ -400,6 +454,21 @@ std::string applySyntax(const std::string& source)
         }
         out[i] = headerCode;
 
+        // Only inject `super` into methods that reference it; an unused local
+        // would be reported by strict analysis of otherwise valid code.
+        auto methodUsesSuper = [&](size_t start) {
+            if (base.empty())
+                return false;
+            int depth = 1;
+            for (size_t k = start + 1; k < endLine && depth > 0; ++k)
+            {
+                depth += blockDelta(masked[k]);
+                if (masked[k].find("super") != std::string::npos)
+                    return true;
+            }
+            return false;
+        };
+
         for (size_t j = i + 1; j < endLine; ++j)
         {
             std::string bodyIndent = indentation(lines[j]);
@@ -421,14 +490,16 @@ std::string applySyntax(const std::string& source)
                 std::string fname = method[3].str();
                 std::string params = method[4].str();
                 std::string trailing = method[5].str();
-                std::string injected = base.empty() ? std::string() : " local super = " + base + ";";
+                std::string injected = methodUsesSuper(j) ? " local super = " + base + ";" : std::string();
                 if (sep == ":")
                 {
-                    // Colon methods become dot functions with an explicit
-                    // `self: any` so strict-mode analysis stays clean after
-                    // the class table has been cast to `any` for callability.
-                    std::string selfParam = params.empty() ? "self: any" : "self: any, " + params;
+                    // Colon methods are instance methods: give `self` the
+                    // generated type so strict mode can check field names.
+                    std::string selfParam = params.empty() ? "self: " + alias : "self: " + alias + ", " + params;
                     out[j] = bodyIndent + "function " + owner + "." + fname + "(" + selfParam + ")" + trailing + injected;
+                    std::string signature = "(" + alias + (params.empty() ? std::string() : ", " + stripTrailingComment(params)) +
+                                            ") -> " + methodReturnType(trailing);
+                    members[fname] = fname + ": " + signature;
                 }
                 else
                 {
@@ -437,28 +508,46 @@ std::string applySyntax(const std::string& source)
                 continue;
             }
 
+            bool isCall = std::regex_match(bodyLine, colonCallPattern);
+
             std::smatch field;
-            if (std::regex_match(bodyLine, field, defaultFieldPattern))
+            if (!isCall && std::regex_match(bodyLine, field, defaultFieldPattern))
             {
                 std::string fname = field[1].str();
                 std::string value = trim(field[2].str());
                 if (!isReserved(fname))
                 {
                     out[j] = bodyIndent + name + ".fields." + fname + " = " + value;
+                    members[fname] = fname + ": " + declaredFieldType(bodyLine);
                     continue;
                 }
             }
 
-            if (std::regex_match(bodyLine, field, typedFieldPattern))
+            if (!isCall && std::regex_match(bodyLine, field, typedFieldPattern))
             {
                 std::string fname = field[1].str();
                 if (!isReserved(fname))
                 {
                     out[j] = bodyIndent + name + ".fields." + fname + " = nil";
+                    members[fname] = fname + ": " + declaredFieldType(bodyLine);
                     continue;
                 }
             }
         }
+
+        selfTypes[name] = members;
+
+        std::string typeText = "{";
+        bool firstMember = true;
+        for (const auto& member : members)
+        {
+            if (!firstMember)
+                typeText += ", ";
+            firstMember = false;
+            typeText += member.second;
+        }
+        typeText += "}";
+        out[i] = indent + "type " + alias + " = " + typeText + "; " + headerCode.substr(indent.size());
 
         out[endLine] = indent +
             "function " + name + ".new(...) local self: any = setmetatable({}, " + name +

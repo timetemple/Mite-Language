@@ -1,0 +1,17 @@
+--!strict
+-- expect: analyze-error
+-- Error case: calling an undeclared method on self must be reported.
+class Speaker
+  message: string = "hi"
+
+  function Speaker:say(): string
+    return self.message
+  end
+
+  function Speaker:run()
+    self:sya()
+  end
+end
+
+local s = Speaker()
+s:run()

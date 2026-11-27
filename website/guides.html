@@ -292,6 +292,7 @@ rex:speak()</code></pre>
             <li>Fields become defaults on <code>Name.fields</code>; methods live on <code>Name</code>.</li>
             <li>Construct with <code>Name(...)</code> or <code>Name.new(...)</code>.</li>
             <li><code>public:</code>, <code>private:</code>, and <code>protected:</code> labels are accepted as documentation.</li>
+            <li>Under <code>--!strict</code>, declared fields and methods form the type of <code>self</code>, so misspelled names on <code>self</code> are analyzer errors. Subclasses include their parent's fields and methods. This is an analyzer behavior change; runtime behavior is unchanged, and files without <code>--!strict</code> are unaffected.</li>
           </ul>
           <h3 id="inheritance">Inheritance</h3>
           <p><code>class Name &lt; Base</code> gives single inheritance.</p>

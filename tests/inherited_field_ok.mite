@@ -1,0 +1,31 @@
+--!strict
+-- Inherited fields and methods are available on the subclass's generated self type.
+class Animal
+  name: string = ""
+
+  function Animal:init(name: string)
+    self.name = name
+  end
+
+  function Animal:label(): string
+    return "animal:" .. self.name
+  end
+end
+
+class Dog < Animal
+  breed: string = "mixed"
+
+  function Dog:init(name: string, breed: string)
+    super:init(name)
+    self.breed = breed
+  end
+
+  function Dog:label(): string
+    return super:label() .. " (" .. self.breed .. ")"
+  end
+end
+
+local d = Dog("Rex", "lab")
+assert(d.name == "Rex")
+assert(d:label() == "animal:Rex (lab)")
+print("inherited field access ok")

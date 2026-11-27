@@ -1,0 +1,26 @@
+--!strict
+-- expect: analyze-error
+-- Error case: a typo in a subclass must be reported, including inherited fields.
+class Base
+  name: string = ""
+
+  function Base:init(name: string)
+    self.name = name
+  end
+end
+
+class Child < Base
+  extra: number = 0
+
+  function Child:init(name: string, extra: number)
+    super.init(self, name)
+    self.extra = extra
+  end
+
+  function Child:show()
+    print(self.nmae)
+  end
+end
+
+local c = Child("Ada", 1)
+c:show()
