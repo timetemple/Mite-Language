@@ -1,0 +1,11 @@
+--!strict
+-- int() truncates toward zero and parses numeric strings.
+assert(int(3.9) == 3)
+assert(int(-3.9) == -3)
+assert(int(0) == 0)
+assert(int("42") == 42)
+assert(int("-7.9") == -7)
+assert(int("1e2") == 100)
+assert(int("  8  ") == 8)
+
+print("int ok")

@@ -23,8 +23,10 @@
 #include "isocline.h"
 
 #include <chrono>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <memory>
 #include <string>
 #include <thread>
@@ -291,6 +293,40 @@ static int lua_str(lua_State* L)
     return 1;
 }
 
+// Mite: int(x) truncates numbers toward zero and parses numeric strings.
+static int lua_int(lua_State* L)
+{
+    if (lua_gettop(L) < 1)
+        luaL_error(L, "int expects one argument");
+
+    int tp = lua_type(L, 1);
+    double value = 0.0;
+    if (tp == LUA_TNUMBER)
+    {
+        value = lua_tonumber(L, 1);
+    }
+    else if (tp == LUA_TSTRING)
+    {
+        const char* text = lua_tostring(L, 1);
+        char* end = nullptr;
+        value = std::strtod(text, &end);
+        while (std::isspace(static_cast<unsigned char>(*end)))
+            ++end;
+        if (end == text || *end != '\0')
+            luaL_error(L, "int: invalid numeric string '%s'", text);
+    }
+    else
+    {
+        luaL_error(L, "int expects a number or numeric string, got %s", lua_typename(L, tp));
+    }
+
+    if (!std::isfinite(value) || value > 2147483647.0 || value < -2147483648.0)
+        luaL_error(L, "int: value is out of range");
+
+    lua_pushinteger(L, static_cast<lua_Integer>(value));
+    return 1;
+}
+
 static int lua_collectgarbage(lua_State* L)
 {
     const char* option = luaL_optstring(L, 1, "collect");
@@ -393,6 +429,7 @@ void setupState(lua_State* L)
         {"range", lua_range},
         {"len", lua_len},
         {"str", lua_str},
+        {"int", lua_int},
         {"collectgarbage", lua_collectgarbage},
 #ifdef CALLGRIND
         {"callgrind", lua_callgrind},

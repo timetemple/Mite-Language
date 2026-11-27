@@ -115,6 +115,15 @@ assert(str(42) == "42")
 assert(str(nil) == "nil")
 ```
 
+`int(x)` truncates numbers toward zero and parses numeric strings. Invalid
+strings and non-numeric values produce a clear error instead of `nil`:
+
+```lua
+assert(int(3.9) == 3)
+assert(int(-3.9) == -3)
+assert(int("42") == 42)
+```
+
 ## Install (recommended)
 
 Double-click:

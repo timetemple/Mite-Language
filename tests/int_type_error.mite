@@ -1,0 +1,6 @@
+--!strict
+-- expect: analyze-error
+-- Tables are not valid int() arguments.
+if false then
+    int({})
+end

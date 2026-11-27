@@ -1,0 +1,5 @@
+--!strict
+-- A script-local int must still shadow the global.
+local int = "my int"
+assert(int == "my int")
+print(`shadow ok: {int}`)
