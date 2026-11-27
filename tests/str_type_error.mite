@@ -1,0 +1,6 @@
+--!strict
+-- expect: analyze-error
+-- str requires exactly one argument.
+if false then
+    str()
+end

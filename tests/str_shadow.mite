@@ -1,0 +1,5 @@
+--!strict
+-- A script-local str must still shadow the global.
+local str = "my str"
+assert(str == "my str")
+print(`shadow ok: {str}`)

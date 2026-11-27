@@ -281,6 +281,16 @@ static int lua_len(lua_State* L)
     return 0;
 }
 
+// Mite: str(x) is tostring(x) under a shorter name.
+static int lua_str(lua_State* L)
+{
+    if (lua_gettop(L) < 1)
+        luaL_error(L, "str expects one argument");
+
+    luaL_tolstring(L, 1, nullptr);
+    return 1;
+}
+
 static int lua_collectgarbage(lua_State* L)
 {
     const char* option = luaL_optstring(L, 1, "collect");
@@ -382,6 +392,7 @@ void setupState(lua_State* L)
         {"wait", lua_wait},
         {"range", lua_range},
         {"len", lua_len},
+        {"str", lua_str},
         {"collectgarbage", lua_collectgarbage},
 #ifdef CALLGRIND
         {"callgrind", lua_callgrind},

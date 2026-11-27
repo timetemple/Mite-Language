@@ -1,0 +1,15 @@
+--!strict
+-- str(x) behaves like tostring(x).
+assert(str("hello") == "hello")
+assert(str("") == "")
+assert(str(42) == "42")
+assert(str(true) == "true")
+assert(str(nil) == "nil")
+assert(string.find(str({1, 2}), "^table:") ~= nil)
+
+local custom = setmetatable({}, {__tostring = function()
+    return "custom"
+end})
+assert(str(custom) == "custom")
+
+print("str ok")

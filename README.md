@@ -107,6 +107,14 @@ print(len({a = 1, b = 2})) -- 2
 Other values produce a clear runtime error. Under `--!strict`, passing a number
 is an analyzer error.
 
+`str(x)` is just a shorter name for `tostring(x)`, including `__tostring`
+metamethods:
+
+```lua
+assert(str(42) == "42")
+assert(str(nil) == "nil")
+```
+
 ## Install (recommended)
 
 Double-click:
