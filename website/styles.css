@@ -591,6 +591,7 @@ td.no { color: var(--text-faint); }
 .ref-table tbody tr:nth-child(even) td { background: var(--bg-tint); }
 
 /* Changelog */
+.changelog-page { padding-top: var(--sp-7); padding-bottom: var(--sp-9); }
 .release-list { max-width: 54rem; }
 .release {
   position: relative;
