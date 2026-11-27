@@ -158,6 +158,8 @@ declare function input(prompt: string?): string
 
 declare function wait(duration: number?): number
 
+declare function range(start: number, stop: number?, step: number?): {number}
+
 declare function type<T>(value: T): string
 declare function typeof<T>(value: T): string
 
@@ -615,6 +617,7 @@ static void buildBaseDefinitions(TypeDefBuilder& builder)
     builder.declareFunction("print", {"T..."}, {{"...", "T..."}}, "");
     builder.declareFunction("input", {}, {{"prompt", "string?"}}, "string");
     builder.declareFunction("wait", {}, {{"duration", "number?"}}, "number");
+    builder.declareFunction("range", {}, {{"start", "number"}, {"stop", "number?"}, {"step", "number?"}}, "{number}");
     builder.declareFunction("type", {"T"}, {{"value", "T"}}, "string");
     builder.declareFunction("typeof", {"T"}, {{"value", "T"}}, "string");
     builder.declareFunction("assert", {"T"}, {{"value", "T"}, {"errorMessage", "string?"}}, "T");

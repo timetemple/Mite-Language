@@ -1,0 +1,4 @@
+--!strict
+-- expect: analyze-error
+-- Non-number arguments are rejected by the analyzer.
+range("5")

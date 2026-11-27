@@ -1,0 +1,4 @@
+--!strict
+-- expect: run-error
+-- A zero step is validly typed but must fail clearly at runtime.
+range(1, 5, 0)

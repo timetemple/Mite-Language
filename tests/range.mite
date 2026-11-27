@@ -1,0 +1,24 @@
+--!strict
+-- range(n), range(start, stop), and negative steps with generalized iteration.
+local values = {}
+for i in range(5) do
+    values[#values + 1] = i
+end
+assert(#values == 5 and values[1] == 0 and values[5] == 4)
+
+local middle = {}
+for i in range(2, 5) do
+    middle[#middle + 1] = i
+end
+assert(#middle == 3 and middle[1] == 2 and middle[3] == 4)
+
+local backwards = {}
+for i in range(5, 0, -2) do
+    backwards[#backwards + 1] = i
+end
+assert(#backwards == 3 and backwards[1] == 5 and backwards[3] == 1)
+
+local empty = range(0)
+assert(next(empty) == nil)
+
+print("range ok")

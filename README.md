@@ -81,6 +81,19 @@ and needs no Roblox engine — Roblox APIs such as `task`, `game`, and `Instance
 are not available in Mite. Both globals work in scripts, the REPL, and
 `mite-analyze` under `--!strict`.
 
+`range()` returns an array of numbers that works with Luau's generalized
+iteration:
+
+```lua
+for i in range(3) do print(i) end       -- 0 1 2
+for i in range(2, 5) do print(i) end    -- 2 3 4
+for i in range(5, 0, -2) do print(i) end -- 5 3 1
+```
+
+`range(n)` covers `0..n-1`, `range(start, stop)` covers `start..stop-1`, and a
+negative `step` counts down. A zero step is an error. These are plain globals,
+so a script can still declare its own local `range`.
+
 ## Install (recommended)
 
 Double-click:

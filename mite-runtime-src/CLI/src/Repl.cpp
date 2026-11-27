@@ -23,6 +23,7 @@
 #include "isocline.h"
 
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <memory>
 #include <string>
@@ -169,6 +170,88 @@ static int lua_wait(lua_State* L)
     return 1;
 }
 
+static int lua_range_iter(lua_State* L);
+static int lua_range_next(lua_State* L);
+
+// Mite: range(stop) / range(start, stop[, step]) as a plain Luau global.
+// Returns an array that works with Luau's generalized `for ... in` iteration.
+static int lua_range(lua_State* L)
+{
+    int nargs = lua_gettop(L);
+    if (nargs < 1 || nargs > 3)
+        luaL_error(L, "range expects 1 to 3 number arguments");
+
+    double start = 0.0;
+    double stop = 0.0;
+    double step = 1.0;
+
+    if (nargs == 1)
+    {
+        stop = luaL_checknumber(L, 1);
+    }
+    else
+    {
+        start = luaL_checknumber(L, 1);
+        stop = luaL_checknumber(L, 2);
+        if (nargs == 3)
+            step = luaL_checknumber(L, 3);
+    }
+
+    if (step == 0.0)
+        luaL_error(L, "range step cannot be zero");
+
+    double count = 0.0;
+    if (step > 0.0 && start < stop)
+        count = std::ceil((stop - start) / step);
+    else if (step < 0.0 && start > stop)
+        count = std::ceil((start - stop) / -step);
+
+    if (count > 1000000.0)
+        luaL_error(L, "range is too large");
+
+    int length = count > 0.0 ? static_cast<int>(count) : 0;
+    lua_createtable(L, length, 0);
+    for (int i = 0; i < length; ++i)
+    {
+        lua_pushnumber(L, start + step * i);
+        lua_rawseti(L, -2, i + 1);
+    }
+
+    // Generalized `for x in range(...)` must yield values, not array keys.
+    lua_createtable(L, 0, 1);
+    lua_pushcfunction(L, lua_range_iter, "range __iter");
+    lua_setfield(L, -2, "__iter");
+    lua_setmetatable(L, -2);
+    return 1;
+}
+
+// Mite: __iter implementation for range() arrays. Returns a fresh stateful
+// iterator so nested loops over the same range table stay independent.
+static int lua_range_iter(lua_State* L)
+{
+    lua_pushvalue(L, 1);
+    lua_createtable(L, 0, 1);
+    lua_pushinteger(L, 0);
+    lua_setfield(L, -2, "index");
+    lua_pushcclosure(L, lua_range_next, "range iterator", 2);
+    return 1;
+}
+
+static int lua_range_next(lua_State* L)
+{
+    lua_pushvalue(L, lua_upvalueindex(2));
+    lua_getfield(L, -1, "index");
+    int index = static_cast<int>(lua_tointeger(L, -1)) + 1;
+    lua_pop(L, 1);
+    lua_pushinteger(L, index);
+    lua_setfield(L, -2, "index");
+    lua_pop(L, 1);
+
+    lua_pushvalue(L, lua_upvalueindex(1));
+    lua_rawgeti(L, -1, index);
+    return 1;
+}
+
 static int lua_collectgarbage(lua_State* L)
 {
     const char* option = luaL_optstring(L, 1, "collect");
@@ -268,6 +351,7 @@ void setupState(lua_State* L)
         {"loadstring", lua_loadstring},
         {"input", lua_input},
         {"wait", lua_wait},
+        {"range", lua_range},
         {"collectgarbage", lua_collectgarbage},
 #ifdef CALLGRIND
         {"callgrind", lua_callgrind},

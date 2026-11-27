@@ -1,0 +1,5 @@
+--!strict
+-- Scripts that define their own `range` local must keep working.
+local range = "my range"
+assert(range == "my range")
+print(`shadow ok: {range}`)
