@@ -1,0 +1,15 @@
+--!strict
+-- len() counts string bytes, array elements, and table entries.
+assert(len("") == 0)
+assert(len("hello") == 5)
+assert(len("a\0b") == 3)
+
+local array = {10, 20, 30}
+assert(len(array) == 3)
+assert(len({}) == 0)
+
+local dict = {a = 1, b = 2, c = 3}
+assert(len(dict) == 3)
+assert(len({[1] = "x", [2] = "y"}) == 2)
+
+print("len ok")

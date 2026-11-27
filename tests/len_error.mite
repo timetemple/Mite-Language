@@ -1,0 +1,3 @@
+-- expect: run-error
+-- A non-string, non-table value must fail clearly at runtime.
+print(len(42))

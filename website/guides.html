@@ -203,7 +203,7 @@ print("typeof p:", typeof(p))</code></pre>
 
         <section class="guide-section" id="globals">
           <h2>4. Native globals</h2>
-          <p>These globals work in scripts, the REPL, and <code>mite-analyze --!strict</code>. <code>input()</code>, <code>wait()</code>, and <code>range()</code> are added by Mite; <code>print()</code> is Luau's own.</p>
+          <p>These globals work in scripts, the REPL, and <code>mite-analyze --!strict</code>. <code>input()</code>, <code>wait()</code>, <code>range()</code>, and <code>len()</code> are added by Mite; <code>print()</code> is Luau's own.</p>
           <table class="ref-table">
             <thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead>
             <tbody>
@@ -211,6 +211,7 @@ print("typeof p:", typeof(p))</code></pre>
               <tr id="input"><td><code>input(prompt?)</code></td><td>Prints the optional prompt, reads one line, returns it as a string without the newline. Returns <code>""</code> at EOF.</td></tr>
               <tr id="wait"><td><code>wait(duration?)</code></td><td>Sleeps for that many seconds and returns the elapsed time. Negative values are treated as <code>0</code>.</td></tr>
               <tr id="range"><td><code>range(n)</code>, <code>range(start, stop[, step])</code></td><td>Returns an array of numbers for generalized <code>for ... in</code> iteration. <code>range(n)</code> covers <code>0..n-1</code>; negative steps count down; a zero step is an error.</td></tr>
+              <tr id="len"><td><code>len(x)</code></td><td>Returns the byte length of a string, the element count of an array, or the number of entries in a dictionary-style table. Other values produce a clear error.</td></tr>
             </tbody>
           </table>
           <div class="code-window">

@@ -94,6 +94,19 @@ for i in range(5, 0, -2) do print(i) end -- 5 3 1
 negative `step` counts down. A zero step is an error. These are plain globals,
 so a script can still declare its own local `range`.
 
+`len(x)` returns the byte length of a string, the element count of an array, or
+the number of entries in a dictionary-style table:
+
+```lua
+print(len(""))            -- 0
+print(len("hello"))       -- 5
+print(len({1, 2, 3}))     -- 3
+print(len({a = 1, b = 2})) -- 2
+```
+
+Other values produce a clear runtime error. Under `--!strict`, passing a number
+is an analyzer error.
+
 ## Install (recommended)
 
 Double-click:

@@ -1,0 +1,5 @@
+--!strict
+-- A script-local len must still shadow the global.
+local len = "my len"
+assert(len == "my len")
+print(`shadow ok: {len}`)

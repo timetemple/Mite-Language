@@ -252,6 +252,35 @@ static int lua_range_next(lua_State* L)
     return 1;
 }
 
+// Mite: len(x) for strings, arrays, and dictionary-style tables.
+static int lua_len(lua_State* L)
+{
+    int tp = lua_type(L, 1);
+    if (tp == LUA_TSTRING)
+    {
+        size_t length = 0;
+        luaL_checklstring(L, 1, &length);
+        lua_pushinteger(L, static_cast<lua_Integer>(length));
+        return 1;
+    }
+
+    if (tp == LUA_TTABLE)
+    {
+        lua_Integer count = 0;
+        lua_pushnil(L);
+        while (lua_next(L, 1) != 0)
+        {
+            ++count;
+            lua_pop(L, 1);
+        }
+        lua_pushinteger(L, count);
+        return 1;
+    }
+
+    luaL_error(L, "len expects a string or table, got %s", lua_typename(L, tp));
+    return 0;
+}
+
 static int lua_collectgarbage(lua_State* L)
 {
     const char* option = luaL_optstring(L, 1, "collect");
@@ -352,6 +381,7 @@ void setupState(lua_State* L)
         {"input", lua_input},
         {"wait", lua_wait},
         {"range", lua_range},
+        {"len", lua_len},
         {"collectgarbage", lua_collectgarbage},
 #ifdef CALLGRIND
         {"callgrind", lua_callgrind},

@@ -1,0 +1,6 @@
+--!strict
+-- expect: analyze-error
+-- Non string/table arguments are rejected by the analyzer.
+if false then
+    len(42)
+end
