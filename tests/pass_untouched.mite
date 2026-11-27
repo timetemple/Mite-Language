@@ -1,0 +1,15 @@
+--!strict
+-- pass must only be recognized as a standalone statement.
+local password = "pass"
+local bypass = "pass"
+local message = "pass -- not a comment"
+local longText = [[pass]]
+local t = {pass = 7}
+
+-- pass appears in this comment and must stay here.
+assert(password == "pass")
+assert(bypass == "pass")
+assert(message == "pass -- not a comment")
+assert(longText == "pass")
+assert(t.pass == 7)
+print("pass untouched ok")

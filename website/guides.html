@@ -90,6 +90,7 @@
         <a href="#globals">4. Native globals</a>
         <a class="toc-sub" href="#input">input()</a>
         <a class="toc-sub" href="#wait">wait()</a>
+        <a class="toc-sub" href="#pass">pass statement</a>
         <a href="#typewriter">5. Typewriter text</a>
         <a href="#classes">6. Classes &amp; structs</a>
         <a class="toc-sub" href="#inheritance">Inheritance</a>
@@ -234,6 +235,17 @@ print(`waited {wait(0.25)} seconds`)</code></pre>
           </div>
           <div class="callout">
             <strong>Use a different variable name than <code>input</code>.</strong> Writing <code>local input = print(input)</code> shadows the global and gives you <code>nil</code>. Use <code>local answer = input("&gt; ")</code>.
+          </div>
+          <h3 id="pass">pass statement</h3>
+          <p><code>pass</code> is a no-op statement for empty blocks. It is recognized only as a standalone statement, so strings, comments, <code>password</code>, <code>bypass</code>, and member names are left alone.</p>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="window-title">pass.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+if ready then
+    doWork()
+else
+    pass
+end</code></pre>
           </div>
         </section>
 

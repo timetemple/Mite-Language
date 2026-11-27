@@ -557,6 +557,16 @@ std::string applySyntax(const std::string& source)
         i = endLine;
     }
 
+    // `pass` is a no-op statement. Applied last so class/struct bodies cannot
+    // reintroduce it. Only a whole masked line can match, so strings,
+    // comments, `password`, `bypass`, and member names are untouched.
+    static const std::regex passPattern(R"(^\s*pass\s*;?\s*$)");
+    for (size_t i = 0; i < lines.size(); ++i)
+    {
+        if (std::regex_match(masked[i], passPattern))
+            blank(out[i], 0, out[i].size());
+    }
+
     return joinLines(out);
 }
 

@@ -132,6 +132,21 @@ assert(float(3.9) == 3.9)
 assert(float("-2.5") == -2.5)
 ```
 
+`pass` is a no-op statement, useful as a placeholder in an empty block:
+
+```lua
+if ready then
+    doWork()
+else
+    pass
+end
+```
+
+It is only recognized as a standalone statement. Strings, comments, and
+identifiers such as `password` or `bypass` are left untouched. All of these
+builtins work in scripts, the REPL, and under `--!strict`; see
+`examples/builtins.mite` for one program using them together.
+
 ## Install (recommended)
 
 Double-click:

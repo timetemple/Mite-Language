@@ -1,0 +1,23 @@
+--!strict
+-- pass is a no-op statement and keeps blocks structurally valid.
+local function check(n: number): number
+    if n <= 0 then
+        pass
+        return 0
+    end
+    pass -- trailing comment is fine
+    return n
+end
+
+assert(check(0) == 0)
+assert(check(5) == 5)
+
+class Empty
+    pass
+end
+
+local e = Empty()
+assert(e ~= nil)
+
+pass;
+print("pass ok")

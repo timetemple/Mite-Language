@@ -1,0 +1,20 @@
+--!strict
+-- range(), str(), float(), len(), int(), and pass in one program.
+local scores: {number} = {}
+for i in range(4) do
+    scores[#scores + 1] = float(str(i) .. ".5")
+end
+
+if len(scores) == 0 then
+    pass
+else
+    local rendered: {string} = {}
+    for _, value in scores do
+        rendered[#rendered + 1] = str(value)
+    end
+    print("scores: " .. table.concat(rendered, ", "))
+end
+
+local whole = int("-3.9")
+assert(whole == -3)
+print(`count={len(scores)} whole={whole}`)
