@@ -72,6 +72,87 @@
     <div class="container changelog-page">
       <div class="release-list">
         <article class="release">
+          <span class="release-date">2026-11-27 · b555ca4</span>
+          <h2>Docs clarified</h2>
+          <ul>
+            <li>Explained that Mite's syntax expander rewrites source to plain Luau text in memory.</li>
+            <li>Added short <code>super:init()</code> and strict self-field examples; noted that <code>range()</code> builds a real array.</li>
+          </ul>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-27 · d039d04</span>
+          <h2>Inline pass and builtin edge cases</h2>
+          <ul>
+            <li><code>pass</code> now also works on one line, such as <code>if x then pass end</code>.</li>
+            <li>Added tests for numeric-string edges and for shadowing or reassigning builtin names.</li>
+          </ul>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-27 · 76533c9</span>
+          <h2>pass statement</h2>
+          <ul>
+            <li>Added <code>pass</code> as a no-op statement in the syntax expander.</li>
+            <li>Strings, comments, and identifiers such as <code>password</code> are left untouched.</li>
+          </ul>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-27 · 1f989e8</span>
+          <h2>Native float()</h2>
+          <p>Added <code>float(x)</code> for numbers and numeric strings, with an analyzer declaration and tests.</p>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-27 · c64958b</span>
+          <h2>Native int()</h2>
+          <p>Added <code>int(x)</code>, which truncates toward zero or parses a numeric string, with an analyzer declaration and tests.</p>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-27 · e004263</span>
+          <h2>Native str()</h2>
+          <p>Added <code>str(x)</code> as a shorter name for <code>tostring(x)</code>, with an analyzer declaration and tests.</p>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-27 · be6cccb</span>
+          <h2>Native len()</h2>
+          <p>Added <code>len(x)</code> for strings, arrays, and dictionary-style tables, with an analyzer declaration and tests.</p>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-27 · 1ac3797</span>
+          <h2>Native range()</h2>
+          <ul>
+            <li>Added <code>range(n)</code> and <code>range(start, stop[, step])</code> with support for negative steps.</li>
+            <li>Returned arrays expose an <code>__iter</code> metamethod for generalized <code>for ... in</code> loops.</li>
+          </ul>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-27 · 67d02b4</span>
+          <h2>Strict field checking for self</h2>
+          <ul>
+            <li>Generated a Luau type per class and struct from declared fields and methods and used it for <code>self</code>.</li>
+            <li>Subclasses copy parent members into their generated type; misspelled names now fail <code>--!strict</code> analysis.</li>
+          </ul>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-27 · c0f6336</span>
+          <h2>Colon-style super calls</h2>
+          <p><code>super:method(args)</code> is rewritten to <code>super.method(self, args)</code>; string masking and line handling were fixed too.</p>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-27 · 1fcf116</span>
+          <h2>Website redesign merged</h2>
+          <p>Merged the redesigned landing page, guides, changelog, and design system into <code>main</code>.</p>
+        </article>
+
+        <article class="release">
           <span class="release-date">2026-11-26 · bda2ccc</span>
           <h2>GitHub Pages deployment</h2>
           <p>Retried the Pages deployment workflow so the static site is served from the <code>website/</code> directory. A deploy badge was added to the README in the same period (802bb11).</p>

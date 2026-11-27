@@ -104,7 +104,7 @@ rex:speak()</code></pre>
       <div class="container">
         <span class="eyebrow">Why it feels familiar</span>
         <h2>Everything Luau. Then more.</h2>
-        <p class="section-sub">Real Luau semantics, extended in the interpreter — not a transpiler and not just editor colors.</p>
+        <p class="section-sub">Luau semantics running on the Luau runtime, with Mite's built-in syntax expander for classes, structs, and <code>pass</code> — no external preprocessor or generated file.</p>
         <div class="cards">
           <article class="card">
             <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 7-5 5 5 5M15 7l5 5-5 5M13 4l-2 16"/></svg></div>
@@ -118,8 +118,13 @@ rex:speak()</code></pre>
           </article>
           <article class="card">
             <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg></div>
-            <h3>Native input() &amp; wait()</h3>
-            <p>Python-style line input and <code>wait(seconds)</code> as plain Luau globals. Both work under <code>--!strict</code>.</p>
+            <h3>Native globals</h3>
+            <p><code>input()</code>, <code>wait()</code>, <code>range()</code>, <code>len()</code>, <code>str()</code>, <code>int()</code>, and <code>float()</code> as plain globals, all checked under <code>--!strict</code>.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16M12 4v16"/></svg></div>
+            <h3>pass &amp; strict self types</h3>
+            <p><code>pass</code> fills empty blocks. Under <code>--!strict</code>, generated self types catch misspelled fields and methods.</p>
           </article>
           <article class="card">
             <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11M12 13h5"/></svg></div>
@@ -294,8 +299,8 @@ print(`Hello, {name}!`)</code></pre>
         <h2>Frequently asked questions</h2>
         <div class="faq">
           <details>
-            <summary>Is Mite a transpiler?</summary>
-            <div class="faq-answer">No. Mite is a rebuilt Luau 0.748 interpreter. <code>class</code> and <code>struct</code> declarations are expanded inside the runtime before Luau compiles a script; there is no separate generated file.</div>
+            <summary>How are classes implemented?</summary>
+            <div class="faq-answer">Mite is a rebuilt Luau 0.748 interpreter. Its built-in syntax expander (<code>MiteSyntax.cpp</code>) rewrites <code>class</code> / <code>struct</code>, <code>super:</code> calls, and <code>pass</code> into plain Luau text in memory before Luau compiles and runs it. There is no external preprocessor and no generated file.</div>
           </details>
           <details>
             <summary>Does it run in Roblox Studio?</summary>
