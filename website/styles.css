@@ -494,6 +494,7 @@ td.no { color: var(--text-faint); }
   border-radius: var(--radius-lg);
   padding: var(--sp-5);
 }
+.panel + .panel { margin-top: var(--sp-4); }
 .panel h3 { margin-bottom: var(--sp-3); }
 .panel ul { padding-left: 1.1rem; color: var(--text-muted); font-size: var(--fs-sm); }
 .panel li { margin-bottom: var(--sp-2); }
