@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://timetemple.github.io/Mite-Language/sitemap.xml
