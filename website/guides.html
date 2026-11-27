@@ -211,7 +211,7 @@ print("typeof p:", typeof(p))</code></pre>
               <tr><td><code>print(...)</code></td><td>Writes a line to the terminal. This is Luau's own <code>print</code>.</td></tr>
               <tr id="input"><td><code>input(prompt?)</code></td><td>Prints the optional prompt, reads one line, returns it as a string without the newline. Returns <code>""</code> at EOF.</td></tr>
               <tr id="wait"><td><code>wait(duration?)</code></td><td>Sleeps for that many seconds and returns the elapsed time. Negative values are treated as <code>0</code>.</td></tr>
-              <tr id="range"><td><code>range(n)</code>, <code>range(start, stop[, step])</code></td><td>Returns an array of numbers for generalized <code>for ... in</code> iteration. <code>range(n)</code> covers <code>0..n-1</code>; negative steps count down; a zero step is an error.</td></tr>
+              <tr id="range"><td><code>range(n)</code>, <code>range(start, stop[, step])</code></td><td>Builds a real Luau array (a numeric-indexed table) for generalized <code>for ... in</code> iteration, not a lazy iterator. <code>range(n)</code> covers <code>0..n-1</code>; negative steps count down; a zero step is an error.</td></tr>
               <tr id="len"><td><code>len(x)</code></td><td>Returns the byte length of a string, the element count of an array, or the number of entries in a dictionary-style table. Other values produce a clear error.</td></tr>
               <tr id="str"><td><code>str(x)</code></td><td>A shorter name for <code>tostring(x)</code>, including <code>__tostring</code> metamethods.</td></tr>
               <tr id="int"><td><code>int(x)</code></td><td>Truncates numbers toward zero and parses numeric strings. Invalid strings and other values produce a clear error.</td></tr>
@@ -237,7 +237,7 @@ print(`waited {wait(0.25)} seconds`)</code></pre>
             <strong>Use a different variable name than <code>input</code>.</strong> Writing <code>local input = print(input)</code> shadows the global and gives you <code>nil</code>. Use <code>local answer = input("&gt; ")</code>.
           </div>
           <h3 id="pass">pass statement</h3>
-          <p><code>pass</code> is a no-op statement for empty blocks. It is recognized only as a standalone statement, so strings, comments, <code>password</code>, <code>bypass</code>, and member names are left alone.</p>
+          <p><code>pass</code> is a no-op statement for empty blocks. It works on its own line or inline (<code>if x then pass end</code>) and is recognized only at statement boundaries, so strings, comments, <code>password</code>, <code>bypass</code>, and member names are left alone.</p>
           <div class="code-window">
             <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="window-title">pass.mite</span><button class="copy" type="button">Copy</button></div>
             <pre><code>--!strict
@@ -277,7 +277,7 @@ typeText("Welcome to the world of Mite!", 0.02)</code></pre>
 
         <section class="guide-section" id="classes">
           <h2>6. Classes &amp; structs</h2>
-          <p>Mite adds C++-style class declarations directly in the interpreter. No transpiler, no separate preprocessor.</p>
+          <p>Mite's built-in syntax expander (<code>MiteSyntax.cpp</code>) rewrites C++-style class declarations, <code>super:</code> calls, and <code>pass</code> into plain Luau text in memory before the Luau runtime compiles it. There is no external preprocessor and no generated file to manage.</p>
           <div class="code-window">
             <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="window-title">classes.mite</span><button class="copy" type="button">Copy</button></div>
             <pre><code>--!strict
@@ -311,10 +311,30 @@ rex:speak()</code></pre>
             <li><code>public:</code>, <code>private:</code>, and <code>protected:</code> labels are accepted as documentation.</li>
             <li>Under <code>--!strict</code>, declared fields and methods form the type of <code>self</code>, so misspelled names on <code>self</code> are analyzer errors. Subclasses include their parent's fields and methods. This is an analyzer behavior change; runtime behavior is unchanged, and files without <code>--!strict</code> are unaffected.</li>
           </ul>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="window-title">self-types.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+class Person
+  name: string = ""
+
+  function Person:say()
+    print(self.nmae) -- analyzer error: undeclared field
+  end
+end</code></pre>
+          </div>
           <h3 id="inheritance">Inheritance</h3>
           <p><code>class Name &lt; Base</code> gives single inheritance.</p>
           <h3 id="super">super</h3>
-          <p><code>super</code> is available in methods. Call a parent method with <code>super.method(self, ...)</code>, as in the <code>Dog:init</code> example above, or use the colon form <code>super:method(...)</code>, which forwards <code>self</code> for you.</p>
+          <p><code>super</code> is available in methods. Call a parent method with <code>super.method(self, ...)</code>, as in the <code>Dog:init</code> example above, or use the colon form <code>super:method(...)</code>, which forwards <code>self</code> for you:</p>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="window-title">super-colon.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+class Dog &lt; Animal
+  function Dog:init(name: string)
+    super:init(name) -- same as super.init(self, name)
+  end
+end</code></pre>
+          </div>
           <h3 id="structs">Structs</h3>
           <p><code>struct</code> uses the same syntax and sets <code>__kind = "struct"</code>.</p>
         </section>

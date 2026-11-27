@@ -7,10 +7,11 @@
 
 Mite is a scripting language powered by **Luau 0.748** (Roblox's language).
 Scripts use the `.mite` extension. Luau syntax such as `+=`, `continue`, type
-aliases, type annotations and string interpolation works for real — not just
-for coloring. Mite also adds C++-style `class` / `struct` declarations on top
-of Luau — implemented directly in the rebuilt interpreter, not as a separate
-preprocessor.
+aliases, type annotations and string interpolation executes on the Luau
+runtime. Mite's built-in syntax expander (`MiteSyntax.cpp`) rewrites
+`class` / `struct` declarations, `super:` calls and `pass` statements into
+plain Luau text in memory before compilation. There is no external
+preprocessor and no generated file to manage.
 
 ```lua
 class Animal
@@ -64,6 +65,17 @@ an analyzer behavior change:** code that previously passed `--!strict` with an
 undeclared `self` field will now fail analysis. Runtime behavior is unchanged,
 and files without `--!strict` are not affected.
 
+```lua
+--!strict
+class Person
+  name: string = ""
+
+  function Person:say()
+    print(self.nmae) -- analyzer error: undeclared field
+  end
+end
+```
+
 Mite also has native `input()` and `wait()` globals — Python-style input and
 Roblox-style delay, but plain Luau syntax:
 
@@ -91,8 +103,10 @@ for i in range(5, 0, -2) do print(i) end -- 5 3 1
 ```
 
 `range(n)` covers `0..n-1`, `range(start, stop)` covers `start..stop-1`, and a
-negative `step` counts down. A zero step is an error. These are plain globals,
-so a script can still declare its own local `range`.
+negative `step` counts down. A zero step is an error. `range()` builds a real
+Luau array — a numeric-indexed table returned to the caller — rather than a
+lazy iterator. These are plain globals, so a script can still declare its own
+local `range`.
 
 `len(x)` returns the byte length of a string, the element count of an array, or
 the number of entries in a dictionary-style table:
@@ -142,8 +156,9 @@ else
 end
 ```
 
-It is only recognized as a standalone statement. Strings, comments, and
-identifiers such as `password` or `bypass` are left untouched. All of these
+It works on its own line or inline (`if x then pass end`). It is only
+recognized at statement boundaries. Strings, comments, and identifiers such as
+`password` or `bypass` are left untouched. All of these
 builtins work in scripts, the REPL, and under `--!strict`; see
 `examples/builtins.mite` for one program using them together.
 
