@@ -24,6 +24,10 @@ class FileResource < Resource
   function FileResource:destroy()
     table.insert(events, "file")
   end
+
+  function FileResource:describe(): string
+    return self.path
+  end
 end
 
 class Inherited < Resource
@@ -56,7 +60,15 @@ local okDouble, doubleErr = pcall(function() file:destroy() end)
 assert(not okDouble)
 assert(string.find(tostring(doubleErr), "attempt to use destroyed object 'FileResource'", 1, true) ~= nil)
 
+local okCall, callErr = pcall(function() return file:describe() end)
+assert(not okCall)
+assert(string.find(tostring(callErr), "attempt to use destroyed object 'FileResource'", 1, true) ~= nil)
+
+local remaining = 0
+for _ in pairs(file) do remaining += 1 end
+assert(remaining == 0)
 assert(rawget(file, "name") == nil)
+assert(rawget(file, "__miteDestroyed") == nil)
 rawset(file, "name", "bypass")
 assert(rawget(file, "name") == "bypass")
 
@@ -70,4 +82,17 @@ assert(string.find(tostring(inheritedErr), "attempt to use destroyed object 'Inh
 local static = StaticResource()
 static:destroy()
 assert(StaticResource.count == 1)
+
+-- Every destroyed instance of a class shares one destroyed metatable;
+-- the marker lives on that metatable, not on the instance.
+local file2 = FileResource("g", "/tmp/g")
+file2:destroy()
+local mt1: any = getmetatable(file)
+local mt2: any = getmetatable(file2)
+assert(mt1 == mt2)
+assert(rawget(mt1, "__miteDestroyed") == "FileResource")
+local okSecond, secondErr = pcall(function() return file2:describe() end)
+assert(not okSecond)
+assert(string.find(tostring(secondErr), "attempt to use destroyed object 'FileResource'", 1, true) ~= nil)
+
 print("destroy ok")

@@ -1,0 +1,42 @@
+--!strict
+class Animal
+  name: string = ""
+  id: number = 0
+
+  function Animal:init(name: string, id: number)
+    self.name = name
+    self.id = id
+  end
+
+  function Animal:__tostring(): string
+    return `Animal({self.name})`
+  end
+
+  function Animal:__eq(other: any): boolean
+    return self.id == other.id
+  end
+end
+
+class Dog < Animal
+end
+
+class LoudDog < Animal
+  function LoudDog:__tostring(): string
+    return `Dog({self.name})`
+  end
+end
+
+local dog1 = Dog("Rex", 1)
+local dog2 = Dog("Milo", 1)
+local dog3 = Dog("Rex", 2)
+
+-- Parent metamethods are copied into the subclass metatable.
+assert(tostring(dog1) == "Animal(Rex)")
+assert(dog1 == dog2)
+assert(dog1 ~= dog3)
+
+-- A child definition wins over the copied parent metamethod.
+local loud = LoudDog("Rex", 1)
+assert(tostring(loud) == "Dog(Rex)")
+assert(loud == dog1)
+print("inherited metamethods ok")

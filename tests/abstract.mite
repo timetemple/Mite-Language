@@ -66,4 +66,17 @@ assert(string.find(shapeErr, "abstract class 'Shape'", 1, true) ~= nil)
 local okPolygon, polygonErr = pcall(function() return Polygon() end)
 assert(not okPolygon)
 assert(string.find(polygonErr, "abstract class 'Polygon'", 1, true) ~= nil)
+
+-- A concrete subclass that leaves an abstract method unimplemented is
+-- rejected at construction, and the message names the missing method.
+class Partial < Shape
+  function Partial:area(): number
+    return 0
+  end
+end
+
+local okPartial, partialErr = pcall(function() return Partial() end)
+assert(not okPartial)
+assert(string.find(tostring(partialErr), "cannot instantiate class 'Partial' with missing abstract methods: perimeter", 1, true) ~= nil)
+
 print("abstract ok")
