@@ -65,12 +65,22 @@
       <div class="container">
         <span class="pill">History</span>
         <h1>Changelog</h1>
-        <p class="lede">Mite has no tagged releases yet. Entries below correspond to actual repository commits; the VS Code extension is version <code>0.1.0</code>, while the runtime and installer are currently unversioned.</p>
+        <p class="lede">v0.3.0 is the current release; no tag has been pushed yet. Entries below correspond to actual repository commits. The VS Code extension is version <code>0.1.0</code>, and the runtime and installer ship together as <code>v0.3.0</code>.</p>
       </div>
     </section>
 
     <div class="container changelog-page">
       <div class="release-list">
+        <article class="release">
+          <span class="release-date">2026-11-28 · 9b71a0a</span>
+          <h2>v0.3.0 installer rebuilt</h2>
+          <ul>
+            <li>Rebuilt <code>MiteInstaller.exe</code> with IExpress from the freshly built v0.3.0 runtime and the updated <code>README.md</code> payload.</li>
+            <li>Both repository copies have SHA-256 <code>84C5EC175C90410C3E05EBACF9484814C423529928847DF3218479F949D3A59B</code>.</li>
+            <li>The embedded cabinet was extracted; its <code>mite.exe</code>, <code>mite-analyze.exe</code>, <code>mite-compile.exe</code>, and <code>mite-run-file.cmd</code> hashes match the current runtime. A Phase 3 script using for-of, enum, and map/filter/reduce runs and analyzes cleanly with the extracted binaries.</li>
+          </ul>
+        </article>
+
         <article class="release">
           <span class="release-date">2026-11-28 · dd3c1af</span>
           <h2>map(), filter(), and reduce()</h2>
