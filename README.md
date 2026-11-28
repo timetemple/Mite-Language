@@ -79,6 +79,33 @@ Abstract method declarations count as parent methods, so
 `override function Circle:area()` can implement one. See
 `examples/override.mite` and `tests/override.mite`.
 
+An explicit `function Name:destroy()` adds a destructor. There is no GC hook:
+call `object:destroy()` yourself. If both a class and its parent define
+`destroy`, your code runs first and the parent's destructor is then called
+automatically, so do not call `super:destroy()` from a destructor. After the
+chain finishes, all fields are cleared and the object is sealed with a metatable
+whose reads and writes raise `Mite: attempt to use destroyed object 'Name'`;
+using the object again, including a second `destroy()` call, raises that error.
+`rawget` and `rawset` bypass the guard.
+
+```lua
+--!strict
+class Resource
+  name: string = ""
+
+  function Resource:destroy()
+    print(`released {self.name}`)
+  end
+end
+
+local resource = Resource()
+resource.name = "buffer"
+resource:destroy()
+-- resource.name now raises: Mite: attempt to use destroyed object 'Resource'
+```
+
+See `examples/destroy.mite` and `tests/destroy.mite`.
+
 `struct` uses the same syntax but sets `__kind = "struct"`. Fields
 become defaults on `Name.fields`, methods live on `Name`, and `Name(...)` /
 `Name.new(...)` construct instances. `public:`, `private:` and `protected:`

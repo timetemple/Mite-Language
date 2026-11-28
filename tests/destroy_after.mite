@@ -1,0 +1,12 @@
+--!strict
+-- expect: run-error
+class Item
+  value: number = 1
+
+  function Item:destroy()
+  end
+end
+
+local item = Item()
+item:destroy()
+print(item.value)

@@ -1,0 +1,16 @@
+--!strict
+class Resource
+  name: string = ""
+
+  function Resource:init(name: string)
+    self.name = name
+  end
+
+  function Resource:destroy()
+    print(`released {self.name}`)
+  end
+end
+
+local resource = Resource("buffer")
+resource:destroy()
+-- Instance fields are gone and the object can no longer be indexed.

@@ -552,6 +552,7 @@ std::string applySyntax(const std::string& source)
     std::unordered_map<std::string, bool> abstractFlags;
     std::unordered_map<std::string, std::map<std::string, bool>> abstractMethods;
     std::unordered_map<std::string, std::map<std::string, bool>> instanceMethods;
+    std::unordered_map<std::string, bool> hasDestroy;
 
     static const std::regex headerPattern(
         R"(^\s*(abstract\s+)?(class|struct)\s+([A-Za-z_][A-Za-z0-9_.]*)\s*(?:<\s*([A-Za-z_][A-Za-z0-9_.]*)\s*)?$)"
@@ -632,6 +633,8 @@ std::string applySyntax(const std::string& source)
         auto methodParent = instanceMethods.find(base);
         if (!base.empty() && methodParent != instanceMethods.end())
             methods = methodParent->second;
+        bool declaresDestroy = false;
+        bool hasDestroyMethod = !base.empty() && hasDestroy[base];
 
         std::map<std::string, bool> unresolved;
         auto abstractParent = abstractMethods.find(base);
@@ -789,6 +792,11 @@ std::string applySyntax(const std::string& source)
                 }
                 unresolved[fname] = true;
                 methods[fname] = true;
+                if (fname == "destroy")
+                {
+                    declaresDestroy = true;
+                    hasDestroyMethod = true;
+                }
                 members[fname] = fname + ": (" + alias +
                     (params.empty() ? std::string() : ", " + stripTrailingComment(params)) +
                     ") -> " + methodReturnType(trailing);
@@ -869,6 +877,11 @@ std::string applySyntax(const std::string& source)
                     {
                         unresolved.erase(fname);
                         methods[fname] = true;
+                        if (fname == "destroy")
+                        {
+                            declaresDestroy = true;
+                            hasDestroyMethod = true;
+                        }
                     }
                     // Colon methods are instance methods: give `self` the
                     // generated type so strict mode can check field names.
@@ -951,6 +964,28 @@ std::string applySyntax(const std::string& source)
                 "' with missing abstract methods: \" .. table.concat(__miteMissing, \", \")) end; ";
         }
 
+        hasDestroy[name] = hasDestroyMethod;
+
+        std::string destroyCode;
+        if (hasDestroyMethod)
+        {
+            std::string safe = safeGeneratedName(name);
+            std::string destroyed = "__MiteDestroyed_" + safe;
+            std::string previous = "__mitePrevDestroy_" + safe;
+            std::string message = "Mite: attempt to use destroyed object '" + name + "'";
+            destroyCode = "local " + destroyed + " = { __miteDestroyed = \"" + name +
+                "\", __index = function(_, __k) error(\"" + message + "\", 2) end, __newindex = function(_, __k, __v) error(\"" + message + "\", 2) end }; local " +
+                previous + ": any = (" + buildName + " :: any).destroy; (" + buildName +
+                " :: any).destroy = function(self: any, ...: any): any local __miteMt: any = getmetatable(self); if __miteMt ~= nil and rawget(__miteMt, \"__miteDestroyed\") ~= nil then error(\"" +
+                message + "\", 2) end; local __miteResult: any = nil; if " + previous + " ~= nil then __miteResult = (" + previous + " :: any)(self, ...) end; ";
+            if (!base.empty() && declaresDestroy)
+            {
+                destroyCode += "local __miteParentDestroy: any = (" + base + " :: any).destroy; if __miteParentDestroy ~= nil then (__miteParentDestroy :: any)(self, ...) end; ";
+            }
+            destroyCode += "for __miteKey in pairs(self) do rawset(self, __miteKey, nil) end; setmetatable(self, " + destroyed +
+                "); return __miteResult end; ";
+        }
+
         selfTypes[name] = members;
         hasOperators[name] = hasOps;
         classMembers[name] = cmembers;
@@ -987,7 +1022,7 @@ std::string applySyntax(const std::string& source)
         }
         out[i] = indent + declarations + headerCode.substr(indent.size());
 
-        out[endLine] = indent +
+        out[endLine] = indent + destroyCode +
             "function " + buildName + ".new(...) " + newGuard + "local self: any = setmetatable({}, " + name +
             "); for k, v in pairs(" + buildName + ".fields) do self[k] = v end; local init = " + buildName +
             ".init :: ((any, ...any) -> ())?; if init then init(self, ...) end; return self end";

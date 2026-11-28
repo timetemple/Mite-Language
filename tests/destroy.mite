@@ -1,0 +1,73 @@
+--!strict
+local events = {}
+
+class Resource
+  name: string = "resource"
+
+  function Resource:init(name: string)
+    self.name = name
+  end
+
+  function Resource:destroy()
+    table.insert(events, "resource")
+  end
+end
+
+class FileResource < Resource
+  path: string = ""
+
+  function FileResource:init(name: string, path: string)
+    super:init(name)
+    self.path = path
+  end
+
+  function FileResource:destroy()
+    table.insert(events, "file")
+  end
+end
+
+class Inherited < Resource
+end
+
+class StaticResource
+  static count: number = 0
+  value: number = 1
+
+  function StaticResource:destroy()
+    StaticResource.count += 1
+  end
+end
+
+local file = FileResource("f", "/tmp/f")
+assert(file.name == "f")
+file:destroy()
+assert(events[1] == "file")
+assert(events[2] == "resource")
+
+local okRead, readErr = pcall(function() return file.name end)
+assert(not okRead)
+assert(string.find(tostring(readErr), "attempt to use destroyed object 'FileResource'", 1, true) ~= nil)
+
+local okWrite, writeErr = pcall(function() file.name = "x" end)
+assert(not okWrite)
+assert(string.find(tostring(writeErr), "attempt to use destroyed object 'FileResource'", 1, true) ~= nil)
+
+local okDouble, doubleErr = pcall(function() file:destroy() end)
+assert(not okDouble)
+assert(string.find(tostring(doubleErr), "attempt to use destroyed object 'FileResource'", 1, true) ~= nil)
+
+assert(rawget(file, "name") == nil)
+rawset(file, "name", "bypass")
+assert(rawget(file, "name") == "bypass")
+
+local inherited = Inherited("child")
+inherited:destroy()
+assert(events[3] == "resource")
+local okInherited, inheritedErr = pcall(function() return inherited.name end)
+assert(not okInherited)
+assert(string.find(tostring(inheritedErr), "attempt to use destroyed object 'Inherited'", 1, true) ~= nil)
+
+local static = StaticResource()
+static:destroy()
+assert(StaticResource.count == 1)
+print("destroy ok")

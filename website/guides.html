@@ -96,6 +96,7 @@
         <a class="toc-sub" href="#inheritance">Inheritance</a>
         <a class="toc-sub" href="#super">super</a>
         <a class="toc-sub" href="#overrides">Override &amp; virtual</a>
+        <a class="toc-sub" href="#destroy">Destructors</a>
         <a class="toc-sub" href="#operators">Operators</a>
         <a class="toc-sub" href="#static">Static members</a>
         <a class="toc-sub" href="#abstract">Abstract classes</a>
@@ -360,6 +361,25 @@ end
 print(Dog():speak())  -- sound, woof</code></pre>
           </div>
           <p>Abstract method declarations count as parent methods, so <code>override function Circle:area()</code> can implement one. See <code>examples/override.mite</code>.</p>
+          <h3 id="destroy">Destructors</h3>
+          <p>Define an explicit <code>function Name:destroy()</code>. There is no GC hook: call <code>object:destroy()</code> yourself. When both a class and its parent define <code>destroy</code>, your code runs first and the parent destructor is called automatically, so do not call <code>super:destroy()</code> yourself.</p>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="window-title">destroy.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+class Resource
+  name: string = ""
+
+  function Resource:destroy()
+    print(`released {self.name}`)
+  end
+end
+
+local resource = Resource()
+resource.name = "buffer"
+resource:destroy()
+-- resource.name now raises: Mite: attempt to use destroyed object 'Resource'</code></pre>
+          </div>
+          <p>After the chain finishes, fields are cleared and the object is sealed: reads and writes raise <code>Mite: attempt to use destroyed object 'Name'</code>, as does a second <code>destroy()</code> call. <code>rawget</code> and <code>rawset</code> bypass the guard. See <code>examples/destroy.mite</code>.</p>
           <h3 id="operators">Operators</h3>
           <p>Define metamethods as colon methods in a <code>class</code> or <code>struct</code>. The generated self type includes the metamethods, so operator use inside methods still passes <code>--!strict</code>.</p>
           <div class="code-window">
