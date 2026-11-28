@@ -86,6 +86,7 @@
         <a href="#quickstart">1. Quick start</a>
         <a href="#basics">2. Language basics</a>
         <a class="toc-sub" href="#for-of">for ... of</a>
+        <a class="toc-sub" href="#enum">enum</a>
         <a href="#luau">3. Luau extras</a>
         <a class="toc-sub" href="#types">Types &amp; annotations</a>
         <a href="#globals">4. Native globals</a>
@@ -196,6 +197,26 @@ for value of range(3) do
 end</code></pre>
           </div>
           <p>Under <code>--!strict</code>, the loop value keeps the element type of a typed array or of <code>range()</code>. See <code>examples/for_of.mite</code>.</p>
+          <h3 id="enum">enum</h3>
+          <p><code>enum Name { A, B = 5, C }</code> declares a frozen table of named numbers. The first member defaults to <code>0</code>; each later member adds one to the previous value. Trailing commas are allowed. Assigning to a member fails at runtime, and under <code>--!strict</code> a misspelled member such as <code>Color.Reed</code> is an analyzer error.</p>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="window-title">enum.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+enum Color {
+    Red,        -- 0
+    Green = 5,  -- 5
+    Blue,       -- 6
+}
+
+local function nameOf(color: Color): string
+    if color == Color.Red then return "red" end
+    if color == Color.Green then return "green" end
+    return "blue"
+end
+
+print(nameOf(Color.Blue))</code></pre>
+          </div>
+          <p>The keyword is recognized only when a statement starts with <code>enum</code>, a name, and <code>{</code>, so variables and fields named <code>enum</code> keep working. See <code>examples/enum.mite</code>.</p>
         </section>
 
         <section class="guide-section" id="luau">

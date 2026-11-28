@@ -1,0 +1,15 @@
+--!strict
+-- expect: analyze-error line 15
+-- The error below a multi-line enum must keep its original line number.
+enum Color {
+    Red,
+    Green = 5,
+    Blue,
+}
+
+local function takesColor(c: Color): number
+    return c
+end
+
+local point: { x: number } = { x = 1 }
+print(point.y)

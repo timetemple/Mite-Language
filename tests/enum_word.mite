@@ -1,0 +1,11 @@
+--!strict
+-- `enum` is only a declaration keyword at statement start followed by a name and `{`.
+local enum = { value = 7 }
+local obj = { enum = 8 }
+local text = "enum Fake { A }"
+-- enum Fake { B }
+
+assert(enum.value == 7)
+assert(obj.enum == 8)
+assert(text == "enum Fake { A }")
+print("enum word ok")

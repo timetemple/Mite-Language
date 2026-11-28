@@ -1,0 +1,20 @@
+--!strict
+-- Frozen enum tables with C-style auto-increment.
+
+enum Color {
+    Red,        -- 0
+    Green = 5,  -- 5
+    Blue,       -- 6
+}
+
+local function nameOf(color: Color): string
+    if color == Color.Red then
+        return "red"
+    elseif color == Color.Green then
+        return "green"
+    end
+    return "blue"
+end
+
+print(Color.Red, Color.Green, Color.Blue)
+print(nameOf(Color.Blue))

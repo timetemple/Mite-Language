@@ -1,0 +1,8 @@
+-- expect: run-error
+-- Frozen enum tables reject member assignment at runtime.
+enum Color {
+    Red,
+    Green,
+}
+
+Color.Red = 9

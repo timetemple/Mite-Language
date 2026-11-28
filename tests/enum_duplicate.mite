@@ -1,0 +1,7 @@
+-- expect: run-error
+-- Duplicate enum member names are a clear Mite error.
+enum Color {
+    Red,
+    Green,
+    Red,
+}

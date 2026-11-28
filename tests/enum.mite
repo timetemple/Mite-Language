@@ -1,0 +1,26 @@
+--!strict
+-- Auto-increment, explicit values, trailing commas, comparisons, and typing.
+enum Color {
+    Red,
+    Green = 5,
+    Blue,
+    Yellow = 10,
+    Purple,
+}
+
+enum Direction { North, East = 4, South, }
+
+local function takesColor(c: Color): number
+    return c
+end
+
+assert(Color.Red == 0)
+assert(Color.Green == 5)
+assert(Color.Blue == 6)
+assert(Color.Yellow == 10)
+assert(Color.Purple == 11)
+assert(Color.Red ~= Color.Green)
+assert(Color.Red == Color.Red)
+assert(takesColor(Color.Blue) == 6)
+assert(Direction.North == 0 and Direction.East == 4 and Direction.South == 5)
+print("enum ok")

@@ -282,6 +282,26 @@ word: strings, comments, and variables named `of` are left alone. A non-table
 operand produces a clear Mite error. Under `--!strict`, element types are
 inferred from typed arrays and from `range(5)`. See `examples/for_of.mite`.
 
+Mite also has C-style enums:
+
+```lua
+enum Color {
+    Red,        -- 0
+    Green = 5,  -- 5
+    Blue,       -- 6
+}
+
+print(Color.Red, Color.Green, Color.Blue)
+```
+
+Members auto-increment from the previous value; trailing commas are allowed.
+The generated table is frozen, so assigning to `Color.Red` fails at runtime.
+Under `--!strict`, the enum members are read-only and `Color.Reed` is reported
+as an unknown key, while `Color.Red == Color.Green` and passing `Color.Red` to
+a parameter typed `Color` are valid. `enum` is only a declaration keyword at
+statement start followed by a name and `{`; variables and fields named `enum`
+keep working. See `examples/enum.mite`.
+
 `len(x)` returns the byte length of a string, the element count of an array, or
 the number of entries in a dictionary-style table:
 

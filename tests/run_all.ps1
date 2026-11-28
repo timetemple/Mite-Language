@@ -18,6 +18,10 @@ $passed = 0
 foreach ($test in $tests) {
   $source = Get-Content -Path $test.FullName -Raw
   $expectAnalyzeError = $source -match '(?m)^\s*--\s*expect:\s*analyze-error\b'
+  $expectedAnalyzeLine = 0
+  if ($source -match '(?m)^\s*--\s*expect:\s*analyze-error\s+line\s+(\d+)\b') {
+    $expectedAnalyzeLine = [int]$matches[1]
+  }
   $expectRunError = $source -match '(?m)^\s*--\s*expect:\s*run-error\b'
 
   $ok = $true
@@ -30,6 +34,17 @@ foreach ($test in $tests) {
       $details += 'expected analyze to fail, but it passed'
     } else {
       $details += 'analyze failed as expected'
+      if ($expectedAnalyzeLine -gt 0) {
+        $lineMatch = [regex]::Match($out, '\((\d+),\d+\):\s*\r?\n(?:Type|Syntax)Error:')
+        $actualAnalyzeLine = if ($lineMatch.Success) { [int]$lineMatch.Groups[1].Value } else { 0 }
+        if ($actualAnalyzeLine -ne $expectedAnalyzeLine) {
+          $ok = $false
+          $details += "expected analyzer error line $expectedAnalyzeLine, got $actualAnalyzeLine"
+          $details += $out.Trim()
+        } else {
+          $details += "error line $expectedAnalyzeLine"
+        }
+      }
     }
   } elseif ($expectRunError) {
     $out = & $mite $test.FullName 2>&1 | Out-String

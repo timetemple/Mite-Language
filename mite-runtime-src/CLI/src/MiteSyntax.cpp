@@ -4,8 +4,10 @@
 
 #include <algorithm>
 #include <cctype>
+#include <exception>
 #include <map>
 #include <regex>
+#include <stdexcept>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -564,6 +566,196 @@ std::string rewriteForOf(const std::string& line, const std::string& masked, siz
            std::to_string(lineNumber) + ")" + tail;
 }
 
+struct EnumMember
+{
+    std::string name;
+    std::string value;
+    size_t line;
+};
+
+// Expand a multi-line `enum Name { ... }` into a frozen Luau table plus a
+// read-only type annotation. The caller blanks every line after the first so
+// diagnostics keep pointing at the original Mite line numbers.
+bool rewriteEnum(const std::vector<std::string>& lines, const std::vector<std::string>& masked,
+                 std::vector<std::string>& out, size_t start)
+{
+    static const std::regex header(R"(^(\s*)enum\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{(.*)$)");
+
+    std::smatch match;
+    if (!std::regex_match(masked[start], match, header))
+        return false;
+
+    std::string indent = match[1].str();
+    std::string name = match[2].str();
+    if (isReserved(name))
+        return false;
+
+    size_t bodyStart = static_cast<size_t>(match.position(3));
+    size_t closeLine = std::string::npos;
+    size_t closePos = 0;
+    int depth = 1;
+
+    for (size_t j = start; j < lines.size() && closeLine == std::string::npos; ++j)
+    {
+        size_t from = j == start ? bodyStart : 0;
+        for (size_t p = from; p < masked[j].size(); ++p)
+        {
+            if (masked[j][p] == '{')
+                ++depth;
+            else if (masked[j][p] == '}')
+            {
+                --depth;
+                if (depth == 0)
+                {
+                    closeLine = j;
+                    closePos = p;
+                    break;
+                }
+            }
+        }
+    }
+    if (closeLine == std::string::npos)
+        return false; // Leave malformed source for Luau to report normally.
+
+    std::string mb;
+    std::string ob;
+    std::vector<size_t> lineOf;
+    auto appendRange = [&](size_t line, size_t from, size_t to) {
+        for (size_t p = from; p < to; ++p)
+        {
+            mb += masked[line][p];
+            ob += lines[line][p];
+            lineOf.push_back(line);
+        }
+    };
+
+    appendRange(start, bodyStart, closeLine == start ? closePos : masked[start].size());
+    for (size_t j = start + 1; j < closeLine; ++j)
+    {
+        mb += '\n';
+        ob += '\n';
+        lineOf.push_back(j);
+        appendRange(j, 0, masked[j].size());
+    }
+    if (closeLine != start)
+    {
+        mb += '\n';
+        ob += '\n';
+        lineOf.push_back(closeLine);
+        appendRange(closeLine, 0, closePos);
+    }
+
+    std::vector<EnumMember> members;
+    std::map<std::string, bool> seen;
+    long long nextValue = 0;
+    std::string errorText;
+    size_t p = 0;
+
+    while (p < mb.size())
+    {
+        while (p < mb.size() && (std::isspace(static_cast<unsigned char>(mb[p])) || mb[p] == ','))
+            ++p;
+        if (p >= mb.size())
+            break;
+
+        if (!std::isalpha(static_cast<unsigned char>(mb[p])) && mb[p] != '_')
+        {
+            errorText = "Mite: expected an enum member name in '" + name + "' (line " +
+                        std::to_string(lineOf[p] + 1) + ")";
+            break;
+        }
+
+        size_t nameStart = p;
+        while (p < mb.size() &&
+               (std::isalnum(static_cast<unsigned char>(mb[p])) || mb[p] == '_'))
+            ++p;
+        std::string memberName = mb.substr(nameStart, p - nameStart);
+        size_t memberLine = lineOf[nameStart] + 1;
+
+        if (isReserved(memberName))
+        {
+            errorText = "Mite: enum member '" + memberName + "' in '" + name +
+                        "' uses a reserved word (line " + std::to_string(memberLine) + ")";
+            break;
+        }
+        if (seen.find(memberName) != seen.end())
+        {
+            errorText = "Mite: duplicate enum member '" + memberName + "' in '" + name +
+                        "' (line " + std::to_string(memberLine) + ")";
+            break;
+        }
+        seen[memberName] = true;
+
+        while (p < mb.size() && std::isspace(static_cast<unsigned char>(mb[p])))
+            ++p;
+
+        std::string value;
+        if (p < mb.size() && mb[p] == '=')
+        {
+            ++p;
+            while (p < mb.size() && std::isspace(static_cast<unsigned char>(mb[p])))
+                ++p;
+            size_t valueStart = p;
+            while (p < mb.size() && mb[p] != ',' && mb[p] != '\n' && mb[p] != '}')
+                ++p;
+            value = trim(ob.substr(valueStart, p - valueStart));
+
+            try
+            {
+                size_t consumed = 0;
+                long long parsed = std::stoll(value, &consumed);
+                if (consumed != value.size())
+                    throw std::invalid_argument("trailing text");
+                nextValue = parsed + 1;
+            }
+            catch (const std::exception&)
+            {
+                errorText = "Mite: enum values must be integer literals in '" + name +
+                            "' (line " + std::to_string(memberLine) + ")";
+                break;
+            }
+        }
+        else
+        {
+            value = std::to_string(nextValue++);
+        }
+
+        members.push_back({memberName, value, memberLine});
+    }
+
+    if (errorText.empty() && members.empty())
+        errorText = "Mite: enum '" + name + "' needs at least one member (line " +
+                    std::to_string(start + 1) + ")";
+
+    if (!errorText.empty())
+    {
+        out[start] = indent + "error(\"" + errorText + "\")";
+    }
+    else
+    {
+        std::string alias = "__MiteEnum_" + safeGeneratedName(name);
+        std::string fieldTypes;
+        std::string fieldValues;
+        for (size_t i = 0; i < members.size(); ++i)
+        {
+            if (i)
+            {
+                fieldTypes += ", ";
+                fieldValues += ", ";
+            }
+            fieldTypes += "read " + members[i].name + ": " + alias;
+            fieldValues += members[i].name + " = " + members[i].value;
+        }
+        out[start] = indent + "type " + alias + " = number; type " + name + " = " + alias +
+                     "; local " + name + ": {" + fieldTypes + "} = table.freeze({" + fieldValues + "})";
+    }
+
+    for (size_t j = start + 1; j <= closeLine; ++j)
+        out[j].clear();
+
+    return true;
+}
+
 } // namespace
 
 std::string applySyntax(const std::string& source)
@@ -1062,6 +1254,12 @@ std::string applySyntax(const std::string& source)
 
         i = endLine;
     }
+
+    // `enum` is applied after class expansion. It emits one Luau line and
+    // blanks the rest of the declaration so every later diagnostic keeps the
+    // original line number.
+    for (size_t i = 0; i < lines.size(); ++i)
+        rewriteEnum(lines, masked, out, i);
 
     // `for ... of` is applied after class expansion so method bodies rewritten
     // above are included. It replaces one line with one line, keeping line

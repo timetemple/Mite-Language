@@ -1,0 +1,10 @@
+--!strict
+-- expect: analyze-error
+-- A misspelled enum member must be an analyzer error under --!strict.
+enum Color {
+    Red,
+    Green,
+}
+
+local wrong = Color.Reed
+print(wrong)
