@@ -551,6 +551,7 @@ std::string applySyntax(const std::string& source)
     std::unordered_map<std::string, bool> hasStatics;
     std::unordered_map<std::string, bool> abstractFlags;
     std::unordered_map<std::string, std::map<std::string, bool>> abstractMethods;
+    std::unordered_map<std::string, std::map<std::string, bool>> instanceMethods;
 
     static const std::regex headerPattern(
         R"(^\s*(abstract\s+)?(class|struct)\s+([A-Za-z_][A-Za-z0-9_.]*)\s*(?:<\s*([A-Za-z_][A-Za-z0-9_.]*)\s*)?$)"
@@ -567,6 +568,9 @@ std::string applySyntax(const std::string& source)
     );
     static const std::regex methodPattern(
         R"(^\s*function\s+([A-Za-z_][A-Za-z0-9_.]*)([:.])([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*(.*)$)"
+    );
+    static const std::regex qualifiedMethodPattern(
+        R"(^\s*(virtual|override)\s+(function)\s+([A-Za-z_][A-Za-z0-9_.]*)([:.])([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*(.*)$)"
     );
     static const std::regex abstractMethodPattern(
         R"(^\s*abstract\s+function\s+([A-Za-z_][A-Za-z0-9_.]*)([:.])([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*(.*)$)"
@@ -623,6 +627,11 @@ std::string applySyntax(const std::string& source)
         cmembers["fields"] = "fields: any";
         cmembers["new"] = "new: (...any) -> any";
         cmembers["init"] = "init: any";
+
+        std::map<std::string, bool> methods;
+        auto methodParent = instanceMethods.find(base);
+        if (!base.empty() && methodParent != instanceMethods.end())
+            methods = methodParent->second;
 
         std::map<std::string, bool> unresolved;
         auto abstractParent = abstractMethods.find(base);
@@ -718,6 +727,35 @@ std::string applySyntax(const std::string& source)
             std::string bodyLine = rewriteSuperCalls(lines[j], masked[j]);
             out[j] = bodyLine;
 
+            std::smatch qualifiedMethod;
+            if (std::regex_match(bodyLine, qualifiedMethod, qualifiedMethodPattern))
+            {
+                std::string qualifier = qualifiedMethod[1].str();
+                std::string owner = qualifiedMethod[3].str();
+                std::string sep = qualifiedMethod[4].str();
+                std::string fname = qualifiedMethod[5].str();
+                if (qualifier == "override")
+                {
+                    if (owner != name || sep != ":")
+                    {
+                        out[j] = bodyIndent + "error(\"Mite: override method '" + owner + "." + fname +
+                            "' in '" + name + "' must be 'override function " + name + ":" + fname +
+                            "(...)' (line " + std::to_string(j + 1) + ")\"); do";
+                        continue;
+                    }
+                    if (base.empty() || methods.find(fname) == methods.end())
+                    {
+                        out[j] = bodyIndent + "error(\"Mite: override method '" + name + "." + fname +
+                            "' in '" + name + "' does not override any parent method (line " +
+                            std::to_string(j + 1) + ")\"); do";
+                        continue;
+                    }
+                }
+                size_t functionPos = qualifiedMethod.position(2);
+                if (functionPos > bodyIndent.size())
+                    bodyLine.erase(bodyIndent.size(), functionPos - bodyIndent.size());
+            }
+
             if (std::regex_match(masked[j], accessPattern))
             {
                 // Access labels are documentation only; emit them as a Luau comment.
@@ -750,6 +788,7 @@ std::string applySyntax(const std::string& source)
                     out[j] = bodyIndent + "-- abstract method " + trim(lines[j]);
                 }
                 unresolved[fname] = true;
+                methods[fname] = true;
                 members[fname] = fname + ": (" + alias +
                     (params.empty() ? std::string() : ", " + stripTrailingComment(params)) +
                     ") -> " + methodReturnType(trailing);
@@ -827,7 +866,10 @@ std::string applySyntax(const std::string& source)
                 if (sep == ":")
                 {
                     if (owner == name)
+                    {
                         unresolved.erase(fname);
+                        methods[fname] = true;
+                    }
                     // Colon methods are instance methods: give `self` the
                     // generated type so strict mode can check field names.
                     std::string selfParam = params.empty() ? "self: " + alias : "self: " + alias + ", " + params;
@@ -913,6 +955,7 @@ std::string applySyntax(const std::string& source)
         hasOperators[name] = hasOps;
         classMembers[name] = cmembers;
         hasStatics[name] = hasStats;
+        instanceMethods[name] = methods;
 
         std::string typeText = "{";
         bool firstMember = true;

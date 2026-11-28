@@ -95,6 +95,7 @@
         <a href="#classes">6. Classes &amp; structs</a>
         <a class="toc-sub" href="#inheritance">Inheritance</a>
         <a class="toc-sub" href="#super">super</a>
+        <a class="toc-sub" href="#overrides">Override &amp; virtual</a>
         <a class="toc-sub" href="#operators">Operators</a>
         <a class="toc-sub" href="#static">Static members</a>
         <a class="toc-sub" href="#abstract">Abstract classes</a>
@@ -338,6 +339,27 @@ class Dog &lt; Animal
   end
 end</code></pre>
           </div>
+          <h3 id="overrides">Override &amp; virtual</h3>
+          <p><code>virtual</code> is documentation only. <code>override</code> is checked: the method must use <code>:</code> with the owning class name, and a parent class or ancestor must already declare that method name. A bad override fails when the class is defined, with the class, method, and line in the message. Plain redefinition without <code>override</code> is still allowed.</p>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="window-title">override.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+class Animal
+  virtual function Animal:speak(): string
+    return "sound"
+  end
+end
+
+class Dog &lt; Animal
+  override function Dog:speak(): string
+    local parent = super:speak()
+    return `{parent}, woof`
+  end
+end
+
+print(Dog():speak())  -- sound, woof</code></pre>
+          </div>
+          <p>Abstract method declarations count as parent methods, so <code>override function Circle:area()</code> can implement one. See <code>examples/override.mite</code>.</p>
           <h3 id="operators">Operators</h3>
           <p>Define metamethods as colon methods in a <code>class</code> or <code>struct</code>. The generated self type includes the metamethods, so operator use inside methods still passes <code>--!strict</code>.</p>
           <div class="code-window">

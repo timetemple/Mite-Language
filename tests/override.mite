@@ -1,0 +1,73 @@
+--!strict
+class Animal
+  name: string = ""
+
+  function Animal:init(name: string)
+    self.name = name
+  end
+
+  virtual function Animal:speak(): string
+    return `{self.name}: sound`
+  end
+end
+
+class Dog < Animal
+  breed: string = ""
+
+  function Dog:init(name: string, breed: string)
+    super:init(name)
+    self.breed = breed
+  end
+
+  override function Dog:speak(): string
+    local parent = super:speak()
+    return `{parent} ({self.breed})`
+  end
+end
+
+class Puppy < Dog
+  override function Puppy:speak(): string
+    return super:speak() .. " puppy"
+  end
+end
+
+-- Plain redefinition is still allowed without `override`.
+class Cat < Animal
+  function Cat:speak(): string
+    return `{self.name}: meow`
+  end
+end
+
+abstract class Shape
+  abstract function Shape:area(): number
+
+  function Shape:twice(): number
+    return self:area() * 2
+  end
+end
+
+class Square < Shape
+  size: number = 0
+
+  function Square:init(size: number)
+    self.size = size
+  end
+
+  override function Square:area(): number
+    return self.size * self.size
+  end
+end
+
+local rex = Dog("Rex", "lab")
+assert(rex:speak() == "Rex: sound (lab)")
+
+local pup = Puppy("Milo", "puppy")
+assert(pup:speak() == "Milo: sound (puppy) puppy")
+
+local cat = Cat("Luna")
+assert(cat:speak() == "Luna: meow")
+
+local square = Square(3)
+assert(square:area() == 9)
+assert(square:twice() == 18)
+print("override ok")

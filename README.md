@@ -52,6 +52,33 @@ class Dog < Animal
 end
 ```
 
+`virtual` is documentation only: it marks an instance method that subclasses
+may replace. `override` is checked: the method must use `:` with the owning
+class name, and a parent class or ancestor must already declare that method
+name. A bad `override` fails when the class is defined, with the class, method,
+and line in the message. Plain redefinition without `override` is still
+allowed.
+
+```lua
+--!strict
+class Animal
+  virtual function Animal:speak(): string
+    return "sound"
+  end
+end
+
+class Dog < Animal
+  override function Dog:speak(): string
+    local parent = super:speak()
+    return `{parent}, woof`
+  end
+end
+```
+
+Abstract method declarations count as parent methods, so
+`override function Circle:area()` can implement one. See
+`examples/override.mite` and `tests/override.mite`.
+
 `struct` uses the same syntax but sets `__kind = "struct"`. Fields
 become defaults on `Name.fields`, methods live on `Name`, and `Name(...)` /
 `Name.new(...)` construct instances. `public:`, `private:` and `protected:`

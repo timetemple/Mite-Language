@@ -1,0 +1,11 @@
+--!strict
+-- expect: run-error
+class Animal
+  function Animal:speak()
+  end
+end
+
+class Dog < Animal
+  override function Dog:fly()
+  end
+end
