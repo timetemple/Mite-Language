@@ -1,0 +1,16 @@
+-- expect: analyze-error
+--!strict
+-- Wrong list and callback types are analyzer errors, not silent runtime surprises.
+local badMap = map({1}, function(s: string): string
+    return s
+end)
+
+local badFilter = filter(42, function(n: number): boolean
+    return true
+end)
+
+local badReduce = reduce({1}, function(acc: string, n: number): string
+    return acc
+end, 0)
+
+print(badMap, badFilter, badReduce)

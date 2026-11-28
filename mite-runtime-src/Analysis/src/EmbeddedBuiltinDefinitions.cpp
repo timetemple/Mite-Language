@@ -165,6 +165,12 @@ declare function __MiteForOf<V>(value: {V}, line: number): (({V}, number) -> (nu
 
 declare function len(x: string | {any} | {[string]: any}): number
 
+declare function map<T, U>(list: {T}, fn: (T) -> U): {U}
+
+declare function filter<T>(list: {T}, fn: (T) -> boolean): {T}
+
+declare function reduce<T, U>(list: {T}, fn: (U, T) -> U, init: U): U
+
 declare function str<T>(value: T): string
 
 declare function int(x: number | string): number
@@ -631,6 +637,9 @@ static void buildBaseDefinitions(TypeDefBuilder& builder)
     builder.declareFunction("range", {}, {{"start", "number"}, {"stop", "number?"}, {"step", "number?"}}, "{number}");
     builder.declareFunction("__MiteForOf", {"V"}, {{"value", "{V}"}, {"line", "number"}}, "(({V}, number) -> (number?, V), {V}, number)");
     builder.declareFunction("len", {}, {{"x", "string | {any} | {[string]: any}"}}, "number");
+    builder.declareFunction("map", {"T", "U"}, {{"list", "{T}"}, {"fn", "(T) -> U"}}, "{U}");
+    builder.declareFunction("filter", {"T"}, {{"list", "{T}"}, {"fn", "(T) -> boolean"}}, "{T}");
+    builder.declareFunction("reduce", {"T", "U"}, {{"list", "{T}"}, {"fn", "(U, T) -> U"}, {"init", "U"}}, "U");
     builder.declareFunction("str", {"T"}, {{"value", "T"}}, "string");
     builder.declareFunction("int", {}, {{"x", "number | string"}}, "number");
     builder.declareFunction("float", {}, {{"x", "number | string"}}, "number");

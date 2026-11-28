@@ -1,0 +1,18 @@
+--!strict
+-- Script-local definitions of map/filter/reduce must keep working.
+local function map(list: {number}, fn: (number) -> number): string
+    return "local map"
+end
+
+local function filter(list: {number}, fn: (number) -> boolean): string
+    return "local filter"
+end
+
+local function reduce(list: {number}, fn: (number, number) -> number, init: number): string
+    return "local reduce"
+end
+
+assert(map({1}, function(n: number): number return n end) == "local map")
+assert(filter({1}, function(n: number): boolean return true end) == "local filter")
+assert(reduce({1}, function(a: number, n: number): number return a + n end, 0) == "local reduce")
+print("helpers shadow ok")

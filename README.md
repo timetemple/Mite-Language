@@ -340,6 +340,24 @@ assert(float(3.9) == 3.9)
 assert(float("-2.5") == -2.5)
 ```
 
+`map(list, fn)`, `filter(list, fn)`, and `reduce(list, fn, init)` are native
+globals for arrays:
+
+```lua
+local numbers: {number} = {1, 2, 3, 4}
+local doubled: {number} = map(numbers, function(n: number): number return n * 2 end)
+local even: {number} = filter(numbers, function(n: number): boolean return n % 2 == 0 end)
+local total: number = reduce(numbers, function(a: number, n: number): number return a + n end, 0)
+```
+
+They return new arrays (`map` and `filter`) or one accumulated value
+(`reduce`). Under `--!strict`, their signatures are generic: result and
+callback types are checked, so wrong list or callback types are analyzer
+errors. A script can still define its own local or global `map`, `filter`, or
+`reduce`; overwriting a builtin global produces a `BuiltinGlobalWrite` warning
+but remains legal. There is no comprehension syntax. See
+`examples/map_filter_reduce.mite`.
+
 `pass` is a no-op statement, useful as a placeholder in an empty block:
 
 ```lua

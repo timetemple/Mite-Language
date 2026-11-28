@@ -23,6 +23,10 @@ foreach ($test in $tests) {
     $expectedAnalyzeLine = [int]$matches[1]
   }
   $expectRunError = $source -match '(?m)^\s*--\s*expect:\s*run-error\b'
+  $expectedWarning = $null
+  if ($source -match '(?m)^\s*--\s*expect:\s*warning\s+(.+?)\s*$') {
+    $expectedWarning = $matches[1]
+  }
 
   $ok = $true
   $details = @()
@@ -66,6 +70,11 @@ foreach ($test in $tests) {
     if ($LASTEXITCODE -ne 0) {
       $ok = $false
       $details += 'analyze failed'
+      $details += $aout.Trim()
+    }
+    if ($expectedWarning -and $aout -notmatch [regex]::Escape($expectedWarning)) {
+      $ok = $false
+      $details += "expected analyzer warning '$expectedWarning'"
       $details += $aout.Trim()
     }
   }

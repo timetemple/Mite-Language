@@ -286,6 +286,105 @@ static int lua_forof(lua_State* L)
 }
 
 // Mite: len(x) for strings, arrays, and dictionary-style tables.
+// Mite: map(list, fn) builds a new array from fn(value) for each list entry.
+static int lua_map(lua_State* L)
+{
+    luaL_checktype(L, 1, LUA_TTABLE);
+    luaL_checktype(L, 2, LUA_TFUNCTION);
+
+    lua_newtable(L);
+    int out = lua_gettop(L);
+    int outIndex = 1;
+
+    for (int i = 1;; ++i)
+    {
+        lua_rawgeti(L, 1, i);
+        if (lua_isnil(L, -1))
+        {
+            lua_pop(L, 1);
+            break;
+        }
+
+        lua_pushvalue(L, 2);
+        lua_pushvalue(L, -2);
+        lua_call(L, 1, 1);
+        lua_rawseti(L, out, outIndex++);
+    }
+
+    lua_pushvalue(L, out);
+    return 1;
+}
+
+// Mite: filter(list, fn) keeps the values for which fn(value) is truthy.
+static int lua_filter(lua_State* L)
+{
+    luaL_checktype(L, 1, LUA_TTABLE);
+    luaL_checktype(L, 2, LUA_TFUNCTION);
+
+    lua_newtable(L);
+    int out = lua_gettop(L);
+    int outIndex = 1;
+
+    for (int i = 1;; ++i)
+    {
+        lua_rawgeti(L, 1, i);
+        if (lua_isnil(L, -1))
+        {
+            lua_pop(L, 1);
+            break;
+        }
+
+        int valueIndex = lua_gettop(L);
+        lua_pushvalue(L, 2);
+        lua_pushvalue(L, valueIndex);
+        lua_call(L, 1, 1);
+        bool keep = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+
+        if (keep)
+        {
+            lua_pushvalue(L, valueIndex);
+            lua_rawseti(L, out, outIndex++);
+        }
+        lua_pop(L, 1);
+    }
+
+    lua_pushvalue(L, out);
+    return 1;
+}
+
+// Mite: reduce(list, fn, init) folds fn(acc, value) over a list.
+static int lua_reduce(lua_State* L)
+{
+    luaL_checktype(L, 1, LUA_TTABLE);
+    luaL_checktype(L, 2, LUA_TFUNCTION);
+    if (lua_gettop(L) < 3)
+        luaL_error(L, "reduce expects a list, a function, and an initial value");
+    lua_settop(L, 3);
+
+    for (int i = 1;; ++i)
+    {
+        lua_rawgeti(L, 1, i);
+        if (lua_isnil(L, -1))
+        {
+            lua_pop(L, 1);
+            break;
+        }
+
+        int valueIndex = lua_gettop(L);
+        lua_pushvalue(L, 2);
+        lua_pushvalue(L, 3);
+        lua_pushvalue(L, valueIndex);
+        lua_call(L, 2, 1);
+        lua_replace(L, 3);
+        lua_pop(L, 1);
+    }
+
+    lua_pushvalue(L, 3);
+    return 1;
+}
+
+// Mite: len(x) for strings, arrays, and dictionary-style tables.
 static int lua_len(lua_State* L)
 {
     int tp = lua_type(L, 1);
@@ -490,6 +589,9 @@ void setupState(lua_State* L)
         {"wait", lua_wait},
         {"range", lua_range},
         {"__MiteForOf", lua_forof},
+        {"map", lua_map},
+        {"filter", lua_filter},
+        {"reduce", lua_reduce},
         {"len", lua_len},
         {"str", lua_str},
         {"int", lua_int},

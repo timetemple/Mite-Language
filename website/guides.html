@@ -92,6 +92,7 @@
         <a href="#globals">4. Native globals</a>
         <a class="toc-sub" href="#input">input()</a>
         <a class="toc-sub" href="#wait">wait()</a>
+        <a class="toc-sub" href="#map">map/filter/reduce</a>
         <a class="toc-sub" href="#pass">pass statement</a>
         <a href="#typewriter">5. Typewriter text</a>
         <a href="#classes">6. Classes &amp; structs</a>
@@ -251,7 +252,7 @@ print("typeof p:", typeof(p))</code></pre>
 
         <section class="guide-section" id="globals">
           <h2>4. Native globals</h2>
-          <p>These globals work in scripts, the REPL, and <code>mite-analyze --!strict</code>. <code>input()</code>, <code>wait()</code>, <code>range()</code>, <code>len()</code>, <code>str()</code>, <code>int()</code>, and <code>float()</code> are added by Mite; <code>print()</code> is Luau's own.</p>
+          <p>These globals work in scripts, the REPL, and <code>mite-analyze --!strict</code>. <code>input()</code>, <code>wait()</code>, <code>range()</code>, <code>map()</code>, <code>filter()</code>, <code>reduce()</code>, <code>len()</code>, <code>str()</code>, <code>int()</code>, and <code>float()</code> are added by Mite; <code>print()</code> is Luau's own.</p>
           <table class="ref-table">
             <thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead>
             <tbody>
@@ -259,6 +260,9 @@ print("typeof p:", typeof(p))</code></pre>
               <tr id="input"><td><code>input(prompt?)</code></td><td>Prints the optional prompt, reads one line, returns it as a string without the newline. Returns <code>""</code> at EOF.</td></tr>
               <tr id="wait"><td><code>wait(duration?)</code></td><td>Sleeps for that many seconds and returns the elapsed time. Negative values are treated as <code>0</code>.</td></tr>
               <tr id="range"><td><code>range(n)</code>, <code>range(start, stop[, step])</code></td><td>Builds a real Luau array (a numeric-indexed table) for generalized <code>for ... in</code> iteration, not a lazy iterator. <code>range(n)</code> covers <code>0..n-1</code>; negative steps count down; a zero step is an error.</td></tr>
+              <tr id="map"><td><code>map(list, fn)</code></td><td>Builds a new array from <code>fn(value)</code>. The result type follows the callback under <code>--!strict</code>.</td></tr>
+              <tr id="filter"><td><code>filter(list, fn)</code></td><td>Keeps values where <code>fn(value)</code> is truthy and returns a new array of the same element type.</td></tr>
+              <tr id="reduce"><td><code>reduce(list, fn, init)</code></td><td>Folds <code>fn(acc, value)</code> over the array starting from <code>init</code> and returns the accumulator.</td></tr>
               <tr id="len"><td><code>len(x)</code></td><td>Returns the byte length of a string, the element count of an array, or the number of entries in a dictionary-style table. Other values produce a clear error.</td></tr>
               <tr id="str"><td><code>str(x)</code></td><td>A shorter name for <code>tostring(x)</code>, including <code>__tostring</code> metamethods.</td></tr>
               <tr id="int"><td><code>int(x)</code></td><td>Truncates numbers toward zero and parses numeric strings. Invalid strings and other values produce a clear error.</td></tr>
@@ -283,6 +287,26 @@ print(`waited {wait(0.25)} seconds`)</code></pre>
           <div class="callout">
             <strong>Use a different variable name than <code>input</code>.</strong> Writing <code>local input = print(input)</code> shadows the global and gives you <code>nil</code>. Use <code>local answer = input("&gt; ")</code>.
           </div>
+          <h3 id="map">map / filter / reduce</h3>
+          <p>These helpers cover common array work without a comprehension syntax. They are generic under <code>--!strict</code>: wrong list or callback types are analyzer errors. Local definitions shadow them; assigning to the global names is legal but reports a <code>BuiltinGlobalWrite</code> warning.</p>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="window-title">helpers.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+local scores: {number} = {42, 17, 88, 9}
+
+local bonuses: {number} = map(scores, function(n: number): number
+    return n + 5
+end)
+local passing: {number} = filter(scores, function(n: number): boolean
+    return n &gt;= 50
+end)
+local total: number = reduce(scores, function(sum: number, n: number): number
+    return sum + n
+end, 0)
+
+print(bonuses, passing, total)</code></pre>
+          </div>
+          <p>See <code>examples/map_filter_reduce.mite</code> for a complete program.</p>
           <h3 id="pass">pass statement</h3>
           <p><code>pass</code> is a no-op statement for empty blocks. It works on its own line or inline (<code>if x then pass end</code>) and is recognized only at statement boundaries, so strings, comments, <code>password</code>, <code>bypass</code>, and member names are left alone.</p>
           <div class="code-window">

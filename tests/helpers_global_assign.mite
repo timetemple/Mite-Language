@@ -1,0 +1,11 @@
+--!strict
+-- expect: warning Built-in global 'map' is overwritten here
+-- Global reassignment is legal; the analyzer reports a BuiltinGlobalWrite warning.
+map = function(list: any, fn: any): string return "global map" end
+filter = function(list: any, fn: any): string return "global filter" end
+reduce = function(list: any, fn: any, init: any): string return "global reduce" end
+
+assert(map({1}, function(x) return x end) == "global map")
+assert(filter({1}, function(x) return true end) == "global filter")
+assert(reduce({1}, function(a, x) return a end, 0) == "global reduce")
+print("helpers global assign ok")

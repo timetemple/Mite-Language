@@ -1,0 +1,30 @@
+--!strict
+-- Generic declarations keep --!strict result types precise.
+local numbers: {number} = {1, 2, 3, 4, 5}
+
+local doubled: {number} = map(numbers, function(n: number): number
+    return n * 2
+end)
+assert(#doubled == 5 and doubled[1] == 2 and doubled[5] == 10)
+
+local even: {number} = filter(numbers, function(n: number): boolean
+    return n % 2 == 0
+end)
+assert(#even == 2 and even[1] == 2 and even[2] == 4)
+
+local total: number = reduce(numbers, function(acc: number, n: number): number
+    return acc + n
+end, 0)
+assert(total == 15)
+
+local words: {string} = map(numbers, function(n: number): string
+    return str(n)
+end)
+assert(words[3] == "3")
+
+local joined: string = reduce(words, function(acc: string, word: string): string
+    return acc .. word
+end, "")
+assert(joined == "12345")
+
+print("map/filter/reduce ok")

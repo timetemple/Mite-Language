@@ -1,0 +1,20 @@
+--!strict
+-- Python-style sequence helpers over Luau arrays.
+
+local scores: {number} = {42, 17, 88, 9, 63}
+
+local bonuses: {number} = map(scores, function(score: number): number
+    return score + 5
+end)
+
+local passing: {number} = filter(scores, function(score: number): boolean
+    return score >= 50
+end)
+
+local total: number = reduce(scores, function(sum: number, score: number): number
+    return sum + score
+end, 0)
+
+print("bonuses:", table.concat(map(bonuses, str), ", "))
+print("passing:", table.concat(map(passing, str), ", "))
+print(`total: {total}`)
