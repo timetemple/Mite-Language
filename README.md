@@ -5,7 +5,8 @@
 **Website:** https://timetemple.github.io/Mite-Language/ ·
 **Repository:** https://github.com/timetemple/Mite-Language
 
-Mite is a scripting language powered by **Luau 0.748** (Roblox's language).
+Mite v0.3.0 is the current release. Mite is a scripting language powered by
+**Luau 0.748** (Roblox's language).
 Scripts use the `.mite` extension. Luau syntax such as `+=`, `continue`, type
 aliases, type annotations and string interpolation executes on the Luau
 runtime. Mite's built-in syntax expander (`MiteSyntax.cpp`) rewrites
