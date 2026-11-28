@@ -2,6 +2,7 @@
 // Luau tables and metatables before the Luau parser sees the source.
 #include "Luau/MiteSyntax.h"
 
+#include <algorithm>
 #include <cctype>
 #include <map>
 #include <regex>
@@ -434,6 +435,51 @@ std::string methodReturnType(const std::string& trailing)
     return text.empty() ? "any" : text;
 }
 
+// Luau raw-gets metamethods from the metatable, so __index chaining is not
+// enough for a subclass to see a parent's operators. These are copied into the
+// subclass table in the emitted header; the same list is given to the
+// generated self type so `--!strict` accepts operator use inside methods.
+const std::vector<std::string>& operatorNames()
+{
+    static const std::vector<std::string> names = {
+        "__add", "__sub", "__mul", "__div", "__mod", "__idiv", "__pow", "__unm",
+        "__concat", "__eq", "__lt", "__le", "__tostring", "__len", "__call"
+    };
+    return names;
+}
+
+bool isOperatorName(const std::string& name)
+{
+    const std::vector<std::string>& names = operatorNames();
+    return std::find(names.begin(), names.end(), name) != names.end();
+}
+
+std::string operatorNamesLiteral()
+{
+    std::string out;
+    const std::vector<std::string>& names = operatorNames();
+    for (size_t i = 0; i < names.size(); ++i)
+    {
+        if (i)
+            out += ", ";
+        out += "\"" + names[i] + "\"";
+    }
+    return out;
+}
+
+std::string operatorMetatableType()
+{
+    std::string out = "{";
+    const std::vector<std::string>& names = operatorNames();
+    for (size_t i = 0; i < names.size(); ++i)
+    {
+        if (i)
+            out += ", ";
+        out += names[i] + ": (any, ...any) -> any";
+    }
+    return out + "}";
+}
+
 } // namespace
 
 std::string applySyntax(const std::string& source)
@@ -449,6 +495,7 @@ std::string applySyntax(const std::string& source)
     // Generated self types. Subclasses start from a copy of their parent's
     // members because Luau type aliases have no inheritance.
     std::unordered_map<std::string, std::map<std::string, std::string>> selfTypes;
+    std::unordered_map<std::string, bool> hasOperators;
 
     static const std::regex headerPattern(
         R"(^\s*(class|struct)\s+([A-Za-z_][A-Za-z0-9_.]*)\s*(?:<\s*([A-Za-z_][A-Za-z0-9_.]*)\s*)?$)"
@@ -483,6 +530,7 @@ std::string applySyntax(const std::string& source)
         auto parent = selfTypes.find(base);
         if (!base.empty() && parent != selfTypes.end())
             members = parent->second;
+        bool hasOps = !base.empty() && hasOperators[base];
 
         // Find the matching `end`, ignoring ends inside nested Luau blocks.
         size_t endLine = std::string::npos;
@@ -508,6 +556,10 @@ std::string applySyntax(const std::string& source)
             headerCode += "; for k, v in pairs(" + base + ".fields or {}) do " + name + ".fields[k] = v end";
             headerCode += "; " + name + " = setmetatable(" + name + ", { __index = " + base +
                 ", __call = function(_, ...) return " + name + ".new(...) end }) :: any";
+            headerCode += "; for _, __miteOp in ipairs({" + operatorNamesLiteral() +
+                "}) do if rawget(" + name + ", __miteOp) == nil then local __miteOpFn = rawget(" +
+                base + ", __miteOp); if __miteOpFn ~= nil then " + name +
+                "[__miteOp] = __miteOpFn end end end";
         }
         else
         {
@@ -552,6 +604,8 @@ std::string applySyntax(const std::string& source)
                 std::string fname = method[3].str();
                 std::string params = method[4].str();
                 std::string trailing = method[5].str();
+                if (isOperatorName(fname))
+                    hasOps = true;
                 std::string injected = methodUsesSuper(j) ? " local super = " + base + ";" : std::string();
                 if (sep == ":")
                 {
@@ -598,6 +652,7 @@ std::string applySyntax(const std::string& source)
         }
 
         selfTypes[name] = members;
+        hasOperators[name] = hasOps;
 
         std::string typeText = "{";
         bool firstMember = true;
@@ -609,6 +664,8 @@ std::string applySyntax(const std::string& source)
             typeText += member.second;
         }
         typeText += "}";
+        if (hasOps)
+            typeText = "typeof(setmetatable({} :: " + typeText + ", {} :: " + operatorMetatableType() + "))";
         out[i] = indent + "type " + alias + " = " + typeText + "; " + headerCode.substr(indent.size());
 
         out[endLine] = indent +

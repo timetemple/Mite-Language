@@ -76,6 +76,37 @@ class Person
 end
 ```
 
+Operator overloading uses the same colon methods inside `class` and `struct`
+blocks. The generated self type still checks field names under `--!strict`:
+
+```lua
+--!strict
+class Vec
+  x: number = 0
+
+  function Vec:init(x: number)
+    self.x = x
+  end
+
+  function Vec:__add(other: any): any
+    return Vec(self.x + other.x)
+  end
+
+  function Vec:__tostring(): string
+    return `Vec({self.x})`
+  end
+end
+
+print(Vec(1) + Vec(2)) -- Vec(3)
+```
+
+Supported metamethods are `__add`, `__sub`, `__mul`, `__div`, `__mod`,
+`__idiv`, `__pow`, `__unm`, `__concat`, `__eq`, `__lt`, `__le`, `__tostring`,
+`__len`, and `__call`. Subclasses inherit a parent's metamethods unless they
+define their own: Luau raw-gets metamethods from the metatable instead of
+following `__index`, so the expander copies them into the subclass table.
+See `examples/operators.mite` and `tests/operator_inheritance.mite`.
+
 Mite also has native `input()` and `wait()` globals — Python-style input and
 Roblox-style delay, but plain Luau syntax:
 

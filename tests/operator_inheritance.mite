@@ -1,0 +1,48 @@
+--!strict
+class Vec
+  x: number = 0
+
+  function Vec:init(x: number)
+    self.x = x
+  end
+
+  function Vec:__add(other: any): any
+    return Vec(self.x + other.x)
+  end
+
+  function Vec:__tostring(): string
+    return `Vec({self.x})`
+  end
+
+  function Vec:__eq(other: any): boolean
+    return self.x == other.x
+  end
+end
+
+-- Metamethods are raw-get from the metatable, so the expander copies them.
+class Point < Vec
+  label: string = "p"
+
+  function Point:init(x: number, label: string)
+    super:init(x)
+    self.label = label
+  end
+end
+
+class Tagged < Vec
+  function Tagged:__tostring(): string
+    return `Tagged({self.x})`
+  end
+end
+
+local p1 = Point(2, "a")
+local p2 = Point(2, "b")
+assert((p1 + p2).x == 4)
+assert(tostring(p1) == "Vec(2)")
+assert(p1 == p2)
+
+local t = Tagged(5)
+assert(tostring(t) == "Tagged(5)")
+assert((t + p1).x == 7)
+assert(t == Vec(5))
+print("operator inheritance ok")

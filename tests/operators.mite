@@ -1,0 +1,95 @@
+--!strict
+class Vec
+  x: number = 0
+  y: number = 0
+
+  function Vec:init(x: number, y: number)
+    self.x = x
+    self.y = y
+  end
+
+  function Vec:__add(other: any): any
+    return Vec(self.x + other.x, self.y + other.y)
+  end
+
+  function Vec:__sub(other: any): any
+    return Vec(self.x - other.x, self.y - other.y)
+  end
+
+  function Vec:__mul(other: any): any
+    return Vec(self.x * other.x, self.y * other.y)
+  end
+
+  function Vec:__div(other: any): any
+    return Vec(self.x / other.x, self.y / other.y)
+  end
+
+  function Vec:__mod(other: any): any
+    return Vec(self.x % other.x, self.y % other.y)
+  end
+
+  function Vec:__idiv(other: any): any
+    return Vec(self.x // other.x, self.y // other.y)
+  end
+
+  function Vec:__pow(other: any): any
+    return Vec(self.x ^ other.x, self.y ^ other.y)
+  end
+
+  function Vec:__unm(): any
+    return Vec(-self.x, -self.y)
+  end
+
+  function Vec:__concat(other: any): string
+    return tostring(self) .. tostring(other)
+  end
+
+  function Vec:__eq(other: any): boolean
+    return self.x == other.x and self.y == other.y
+  end
+
+  function Vec:__lt(other: any): boolean
+    return self.x < other.x
+  end
+
+  function Vec:__le(other: any): boolean
+    return self.x <= other.x
+  end
+
+  function Vec:__tostring(): string
+    return `({self.x},{self.y})`
+  end
+
+  function Vec:__len(): number
+    return 2
+  end
+
+  function Vec:__call(scale: number): any
+    return Vec(self.x * scale, self.y * scale)
+  end
+
+  function Vec:plus(other: any): any
+    return self + other -- strict mode accepts operators inside methods
+  end
+end
+
+local a = Vec(3, 4)
+local b = Vec(2, 3)
+
+assert((a + b).x == 5)
+assert((a - b).x == 1)
+assert((a * b).x == 6)
+assert((a / b).x == 1.5)
+assert((a % b).x == 1)
+assert((a // b).x == 1)
+assert((a ^ b).x == 9)
+assert((-a).x == -3)
+assert((a .. "!") == "(3,4)!")
+assert(a == Vec(3, 4))
+assert(a < Vec(4, 0))
+assert(a <= Vec(3, 4))
+assert(tostring(a) == "(3,4)")
+assert(#a == 2)
+assert(a(2).x == 6)
+assert(a:plus(b).x == 5)
+print("operators ok")

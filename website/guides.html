@@ -95,6 +95,7 @@
         <a href="#classes">6. Classes &amp; structs</a>
         <a class="toc-sub" href="#inheritance">Inheritance</a>
         <a class="toc-sub" href="#super">super</a>
+        <a class="toc-sub" href="#operators">Operators</a>
         <a class="toc-sub" href="#structs">Structs</a>
         <a href="#modules">7. Multiple files / require</a>
         <a href="#json">8. JSON files</a>
@@ -335,6 +336,30 @@ class Dog &lt; Animal
   end
 end</code></pre>
           </div>
+          <h3 id="operators">Operators</h3>
+          <p>Define metamethods as colon methods in a <code>class</code> or <code>struct</code>. The generated self type includes the metamethods, so operator use inside methods still passes <code>--!strict</code>.</p>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="window-title">operators.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+class Vec
+  x: number = 0
+
+  function Vec:init(x: number)
+    self.x = x
+  end
+
+  function Vec:__add(other: any): any
+    return Vec(self.x + other.x)
+  end
+
+  function Vec:__tostring(): string
+    return `Vec({self.x})`
+  end
+end
+
+print(Vec(1) + Vec(2)) -- Vec(3)</code></pre>
+          </div>
+          <p>Supported: <code>__add</code>, <code>__sub</code>, <code>__mul</code>, <code>__div</code>, <code>__mod</code>, <code>__idiv</code>, <code>__pow</code>, <code>__unm</code>, <code>__concat</code>, <code>__eq</code>, <code>__lt</code>, <code>__le</code>, <code>__tostring</code>, <code>__len</code>, and <code>__call</code>. Subclasses inherit parent metamethods unless they define their own; the expander copies them because Luau raw-gets metamethods from the metatable rather than following <code>__index</code>.</p>
           <h3 id="structs">Structs</h3>
           <p><code>struct</code> uses the same syntax and sets <code>__kind = "struct"</code>.</p>
         </section>

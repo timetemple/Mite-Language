@@ -1,0 +1,22 @@
+--!strict
+class Vector
+  x: number = 0
+  y: number = 0
+
+  function Vector:init(x: number, y: number)
+    self.x = x
+    self.y = y
+  end
+
+  function Vector:__add(other: any): any
+    return Vector(self.x + other.x, self.y + other.y)
+  end
+
+  function Vector:__tostring(): string
+    return `({self.x}, {self.y})`
+  end
+end
+
+local a = Vector(2, 3)
+local b = Vector(4, 5)
+print(a + b) -- (6, 8)
