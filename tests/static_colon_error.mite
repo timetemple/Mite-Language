@@ -1,0 +1,6 @@
+--!strict
+-- expect: run-error
+class Counter
+  static function Counter:create()
+  end
+end

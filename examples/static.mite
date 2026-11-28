@@ -1,0 +1,19 @@
+--!strict
+class Counter
+  name: string = ""
+  static count: number = 0
+
+  function Counter:init(name: string)
+    self.name = name
+  end
+
+  static function Counter.create(): any
+    Counter.count += 1
+    return Counter("item" .. tostring(Counter.count))
+  end
+end
+
+local a = Counter.create()
+local b = Counter.create()
+print(a.name, b.name, Counter.count)
+print(a.count) -- nil: statics are not instance fields

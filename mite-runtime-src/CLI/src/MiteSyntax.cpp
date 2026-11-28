@@ -396,7 +396,7 @@ std::string rewriteSuperCalls(const std::string& line, const std::string& masked
     return out;
 }
 
-std::string selfTypeAlias(const std::string& name)
+std::string safeGeneratedName(const std::string& name)
 {
     std::string safe = name;
     for (char& c : safe)
@@ -404,7 +404,27 @@ std::string selfTypeAlias(const std::string& name)
         if (c == '.')
             c = '_';
     }
-    return "__MiteSelf_" + safe;
+    return safe;
+}
+
+std::string selfTypeAlias(const std::string& name)
+{
+    return "__MiteSelf_" + safeGeneratedName(name);
+}
+
+std::string classTypeAlias(const std::string& name)
+{
+    return "__MiteClass_" + safeGeneratedName(name);
+}
+
+std::string staticsTableAlias(const std::string& name)
+{
+    return "__MiteStatics_" + safeGeneratedName(name);
+}
+
+std::string buildClassAlias(const std::string& name)
+{
+    return "__MiteBuild_" + safeGeneratedName(name);
 }
 
 std::string stripTrailingComment(const std::string& text)
@@ -423,6 +443,15 @@ std::string declaredFieldType(const std::string& line)
     if (std::regex_match(line, m, typedOnly))
         return trim(stripTrailingComment(m[1].str()));
     return "any";
+}
+
+std::string declaredStaticFieldType(const std::string& line)
+{
+    static const std::regex prefix(R"(^\s*static\s+)");
+    std::smatch m;
+    if (std::regex_search(line, m, prefix))
+        return declaredFieldType(line.substr(m.position(0) + m.length(0)));
+    return declaredFieldType(line);
 }
 
 std::string methodReturnType(const std::string& trailing)
@@ -496,6 +525,8 @@ std::string applySyntax(const std::string& source)
     // members because Luau type aliases have no inheritance.
     std::unordered_map<std::string, std::map<std::string, std::string>> selfTypes;
     std::unordered_map<std::string, bool> hasOperators;
+    std::unordered_map<std::string, std::map<std::string, std::string>> classMembers;
+    std::unordered_map<std::string, bool> hasStatics;
 
     static const std::regex headerPattern(
         R"(^\s*(class|struct)\s+([A-Za-z_][A-Za-z0-9_.]*)\s*(?:<\s*([A-Za-z_][A-Za-z0-9_.]*)\s*)?$)"
@@ -513,6 +544,16 @@ std::string applySyntax(const std::string& source)
     static const std::regex methodPattern(
         R"(^\s*function\s+([A-Za-z_][A-Za-z0-9_.]*)([:.])([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*(.*)$)"
     );
+    static const std::regex staticMethodPattern(
+        R"(^\s*static\s+function\s+([A-Za-z_][A-Za-z0-9_.]*)([:.])([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*(.*)$)"
+    );
+    static const std::regex staticFieldPattern(
+        R"(^\s*static\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?::\s*[^=]+)?=\s*(.+?)\s*$)"
+    );
+    static const std::regex staticTypedFieldPattern(
+        R"(^\s*static\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*[^=]+$)"
+    );
+    static const std::regex anyStaticPattern(R"(^\s*static\b.*$)");
 
     for (size_t i = 0; i < lines.size(); ++i)
     {
@@ -547,24 +588,77 @@ std::string applySyntax(const std::string& source)
         if (endLine == std::string::npos)
             continue; // Leave invalid source for Luau to report normally.
 
-        std::string kind = keyword == "struct" ? "struct" : "class";
-        std::string headerCode =
-            indent + "local " + name + " = { __name = \"" + name + "\", __kind = \"" + kind + "\", fields = {} }; " +
-            name + ".__index = " + name;
+        std::map<std::string, std::string> cmembers;
+        auto classParent = classMembers.find(base);
+        if (!base.empty() && classParent != classMembers.end())
+            cmembers = classParent->second;
+        cmembers["fields"] = "fields: any";
+        cmembers["new"] = "new: (...any) -> any";
+        cmembers["init"] = "init: any";
+
+        bool hasStats = !base.empty() && hasStatics[base];
+        for (size_t j = i + 1; j < endLine; ++j)
+        {
+            if (std::regex_match(masked[j], anyStaticPattern))
+                hasStats = true;
+        }
+
+        std::string statics = "local " + staticsTableAlias(name) + " = {}";
         if (!base.empty())
         {
-            headerCode += "; for k, v in pairs(" + base + ".fields or {}) do " + name + ".fields[k] = v end";
-            headerCode += "; " + name + " = setmetatable(" + name + ", { __index = " + base +
-                ", __call = function(_, ...) return " + name + ".new(...) end }) :: any";
-            headerCode += "; for _, __miteOp in ipairs({" + operatorNamesLiteral() +
-                "}) do if rawget(" + name + ", __miteOp) == nil then local __miteOpFn = rawget(" +
-                base + ", __miteOp); if __miteOpFn ~= nil then " + name +
-                "[__miteOp] = __miteOpFn end end end";
+            statics += "; for __k, __v in pairs(" + staticsTableAlias(base) + ") do " +
+                staticsTableAlias(name) + "[__k] = true end";
+        }
+
+        std::string kind = keyword == "struct" ? "struct" : "class";
+        std::string buildName = hasStats ? buildClassAlias(name) : name;
+        std::string headerCode;
+
+        if (hasStats)
+        {
+            std::string instanceLookup = "(rawget(" + buildName + ", __k) :: any)";
+            if (!base.empty())
+                instanceLookup += " or (" + base + " :: any)[__k]";
+            headerCode = indent + statics + "; local " + buildName +
+                " = { __name = \"" + name + "\", __kind = \"" + kind + "\", fields = {} }; " +
+                buildName + ".__index = function(_, __k: any): any if " + staticsTableAlias(name) +
+                "[__k] ~= nil then return nil end; return " + instanceLookup + " end";
+            if (!base.empty())
+            {
+                headerCode += "; for k, v in pairs((" + base + " :: any).fields or {}) do " + buildName + ".fields[k] = v end";
+                headerCode += "; " + buildName + " = setmetatable(" + buildName + ", { __index = (" + base +
+                    " :: any), __call = function(_, ...) return " + buildName + ".new(...) end }) :: any";
+                headerCode += "; for _, __miteOp in ipairs({" + operatorNamesLiteral() +
+                    "}) do if rawget(" + buildName + ", __miteOp) == nil then local __miteOpFn = rawget((" +
+                    base + " :: any), __miteOp); if __miteOpFn ~= nil then " + buildName +
+                    "[__miteOp] = __miteOpFn end end end";
+            }
+            else
+            {
+                headerCode += "; " + buildName + " = setmetatable(" + buildName +
+                    ", { __call = function(_, ...) return " + buildName + ".new(...) end }) :: any";
+            }
+            headerCode += "; local " + name + ": " + classTypeAlias(name) + " = " + buildName + " :: any";
         }
         else
         {
-            headerCode += "; " + name + " = setmetatable(" + name +
-                ", { __call = function(_, ...) return " + name + ".new(...) end }) :: any";
+            headerCode = indent + "local " + name + " = { __name = \"" + name + "\", __kind = \"" +
+                kind + "\", fields = {} }; " + name + ".__index = " + name;
+            if (!base.empty())
+            {
+                headerCode += "; for k, v in pairs(" + base + ".fields or {}) do " + name + ".fields[k] = v end";
+                headerCode += "; " + name + " = setmetatable(" + name + ", { __index = " + base +
+                    ", __call = function(_, ...) return " + name + ".new(...) end }) :: any";
+                headerCode += "; for _, __miteOp in ipairs({" + operatorNamesLiteral() +
+                    "}) do if rawget(" + name + ", __miteOp) == nil then local __miteOpFn = rawget(" +
+                    base + ", __miteOp); if __miteOpFn ~= nil then " + name +
+                    "[__miteOp] = __miteOpFn end end end";
+            }
+            else
+            {
+                headerCode += "; " + name + " = setmetatable(" + name +
+                    ", { __call = function(_, ...) return " + name + ".new(...) end }) :: any";
+            }
         }
         out[i] = headerCode;
 
@@ -596,6 +690,62 @@ std::string applySyntax(const std::string& source)
                 continue;
             }
 
+            std::smatch staticMethod;
+            if (std::regex_match(bodyLine, staticMethod, staticMethodPattern))
+            {
+                std::string owner = staticMethod[1].str();
+                std::string sep = staticMethod[2].str();
+                std::string fname = staticMethod[3].str();
+                std::string params = staticMethod[4].str();
+                std::string trailing = staticMethod[5].str();
+                if (owner != name || sep == ":")
+                {
+                    out[j] = bodyIndent + "error(\"Mite: static method '" + owner + "." + fname +
+                        "' in '" + name + "' must be 'static function " + name + "." + fname +
+                        "' (line " + std::to_string(j + 1) + ")\"); do";
+                    continue;
+                }
+                std::string target = owner == name ? buildName : owner;
+                out[j] = bodyIndent + staticsTableAlias(name) + "." + fname +
+                    " = true; function " + target + "." + fname + "(" + params + ")" + trailing;
+                cmembers[fname] = fname + ": (" + stripTrailingComment(params) + ") -> " +
+                    methodReturnType(trailing);
+                continue;
+            }
+
+            std::smatch staticField;
+            if (std::regex_match(bodyLine, staticField, staticFieldPattern))
+            {
+                std::string fname = staticField[1].str();
+                std::string value = trim(staticField[2].str());
+                if (!isReserved(fname))
+                {
+                    out[j] = bodyIndent + staticsTableAlias(name) + "." + fname +
+                        " = true; " + buildName + "." + fname + " = " + value;
+                    cmembers[fname] = fname + ": " + declaredStaticFieldType(bodyLine);
+                    continue;
+                }
+            }
+
+            if (std::regex_match(bodyLine, staticField, staticTypedFieldPattern))
+            {
+                std::string fname = staticField[1].str();
+                if (!isReserved(fname))
+                {
+                    out[j] = bodyIndent + staticsTableAlias(name) + "." + fname +
+                        " = true; " + buildName + "." + fname + " = nil";
+                    cmembers[fname] = fname + ": " + declaredStaticFieldType(bodyLine);
+                    continue;
+                }
+            }
+
+            if (std::regex_match(masked[j], anyStaticPattern))
+            {
+                out[j] = bodyIndent + "error(\"Mite: unsupported static declaration in '" + name +
+                    "' (line " + std::to_string(j + 1) + ")\")";
+                continue;
+            }
+
             std::smatch method;
             if (std::regex_match(bodyLine, method, methodPattern))
             {
@@ -607,19 +757,20 @@ std::string applySyntax(const std::string& source)
                 if (isOperatorName(fname))
                     hasOps = true;
                 std::string injected = methodUsesSuper(j) ? " local super = " + base + ";" : std::string();
+                std::string target = owner == name ? buildName : owner;
                 if (sep == ":")
                 {
                     // Colon methods are instance methods: give `self` the
                     // generated type so strict mode can check field names.
                     std::string selfParam = params.empty() ? "self: " + alias : "self: " + alias + ", " + params;
-                    out[j] = bodyIndent + "function " + owner + "." + fname + "(" + selfParam + ")" + trailing + injected;
+                    out[j] = bodyIndent + "function " + target + "." + fname + "(" + selfParam + ")" + trailing + injected;
                     std::string signature = "(" + alias + (params.empty() ? std::string() : ", " + stripTrailingComment(params)) +
                                             ") -> " + methodReturnType(trailing);
                     members[fname] = fname + ": " + signature;
                 }
                 else
                 {
-                    out[j] = bodyIndent + "function " + owner + sep + fname + "(" + params + ")" + trailing + injected;
+                    out[j] = bodyIndent + "function " + target + sep + fname + "(" + params + ")" + trailing + injected;
                 }
                 continue;
             }
@@ -633,7 +784,7 @@ std::string applySyntax(const std::string& source)
                 std::string value = trim(field[2].str());
                 if (!isReserved(fname))
                 {
-                    out[j] = bodyIndent + name + ".fields." + fname + " = " + value;
+                    out[j] = bodyIndent + buildName + ".fields." + fname + " = " + value;
                     members[fname] = fname + ": " + declaredFieldType(bodyLine);
                     continue;
                 }
@@ -644,7 +795,7 @@ std::string applySyntax(const std::string& source)
                 std::string fname = field[1].str();
                 if (!isReserved(fname))
                 {
-                    out[j] = bodyIndent + name + ".fields." + fname + " = nil";
+                    out[j] = bodyIndent + buildName + ".fields." + fname + " = nil";
                     members[fname] = fname + ": " + declaredFieldType(bodyLine);
                     continue;
                 }
@@ -653,6 +804,8 @@ std::string applySyntax(const std::string& source)
 
         selfTypes[name] = members;
         hasOperators[name] = hasOps;
+        classMembers[name] = cmembers;
+        hasStatics[name] = hasStats;
 
         std::string typeText = "{";
         bool firstMember = true;
@@ -666,11 +819,27 @@ std::string applySyntax(const std::string& source)
         typeText += "}";
         if (hasOps)
             typeText = "typeof(setmetatable({} :: " + typeText + ", {} :: " + operatorMetatableType() + "))";
-        out[i] = indent + "type " + alias + " = " + typeText + "; " + headerCode.substr(indent.size());
+        std::string declarations = "type " + alias + " = " + typeText + "; ";
+        if (hasStats)
+        {
+            std::string classText = "{";
+            bool firstClassMember = true;
+            for (const auto& member : cmembers)
+            {
+                if (!firstClassMember)
+                    classText += ", ";
+                firstClassMember = false;
+                classText += member.second;
+            }
+            classText += "}";
+            declarations = "type " + classTypeAlias(name) + " = typeof(setmetatable({} :: " + classText +
+                ", {} :: { __call: (any, ...any) -> any })); " + declarations;
+        }
+        out[i] = indent + declarations + headerCode.substr(indent.size());
 
         out[endLine] = indent +
-            "function " + name + ".new(...) local self: any = setmetatable({}, " + name +
-            "); for k, v in pairs(" + name + ".fields) do self[k] = v end; local init = " + name +
+            "function " + buildName + ".new(...) local self: any = setmetatable({}, " + name +
+            "); for k, v in pairs(" + buildName + ".fields) do self[k] = v end; local init = " + buildName +
             ".init :: ((any, ...any) -> ())?; if init then init(self, ...) end; return self end";
 
         i = endLine;

@@ -96,6 +96,7 @@
         <a class="toc-sub" href="#inheritance">Inheritance</a>
         <a class="toc-sub" href="#super">super</a>
         <a class="toc-sub" href="#operators">Operators</a>
+        <a class="toc-sub" href="#static">Static members</a>
         <a class="toc-sub" href="#structs">Structs</a>
         <a href="#modules">7. Multiple files / require</a>
         <a href="#json">8. JSON files</a>
@@ -360,6 +361,25 @@ end
 print(Vec(1) + Vec(2)) -- Vec(3)</code></pre>
           </div>
           <p>Supported: <code>__add</code>, <code>__sub</code>, <code>__mul</code>, <code>__div</code>, <code>__mod</code>, <code>__idiv</code>, <code>__pow</code>, <code>__unm</code>, <code>__concat</code>, <code>__eq</code>, <code>__lt</code>, <code>__le</code>, <code>__tostring</code>, <code>__len</code>, and <code>__call</code>. Subclasses inherit parent metamethods unless they define their own; the expander copies them because Luau raw-gets metamethods from the metatable rather than following <code>__index</code>.</p>
+          <h3 id="static">Static members</h3>
+          <p>Declare fields with <code>static name: type = value</code> and methods with <code>static function Name.method(...)</code>. Statics live on the class table, so access them through the class name. Under <code>--!strict</code>, a misspelled class member such as <code>Counter.cnt</code> is reported as an unknown key.</p>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="window-title">static.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+class Counter
+  static count: number = 0
+
+  static function Counter.create(): any
+    Counter.count += 1
+    return Counter("item" .. tostring(Counter.count))
+  end
+end
+
+local c = Counter.create()
+print(c, Counter.count)  -- item1, 1
+print((c :: any).count)  -- nil: statics are not instance fields</code></pre>
+          </div>
+          <p>Subclasses inherit statics, while instances do not expose them. A static method must use <code>.</code> and the owning class name; <code>static function Counter:create()</code> raises a clear class-definition error. See <code>examples/static.mite</code>.</p>
           <h3 id="structs">Structs</h3>
           <p><code>struct</code> uses the same syntax and sets <code>__kind = "struct"</code>.</p>
         </section>

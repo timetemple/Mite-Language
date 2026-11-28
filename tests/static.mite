@@ -1,0 +1,42 @@
+--!strict
+class Counter
+  name: string = ""
+  static count: number = 0
+  static label = "Counter"
+
+  function Counter:init(name: string)
+    self.name = name
+  end
+
+  static function Counter.create(): any
+    Counter.count += 1
+    return Counter("item" .. tostring(Counter.count))
+  end
+end
+
+local c1 = Counter.create()
+local c2 = Counter.create()
+assert(Counter.count == 2)
+assert(Counter.label == "Counter")
+assert(c1.name == "item1")
+assert(c2.name == "item2")
+assert((c1 :: any).count == nil)
+assert((c1 :: any).create == nil)
+local c3 = Counter("manual")
+assert((c3 :: any).count == nil)
+
+class Child < Counter
+  static extra: string = "extra"
+
+  static function Child.make(): any
+    return Child("child")
+  end
+end
+
+local kid = Child.make()
+assert(Child.count == 2)
+assert(Child.extra == "extra")
+assert((kid :: any).count == nil)
+assert((kid :: any).extra == nil)
+assert((kid :: any).create == nil)
+print("static ok")

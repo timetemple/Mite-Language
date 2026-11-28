@@ -1,0 +1,7 @@
+--!strict
+-- expect: analyze-error
+class Counter
+  static count: number = 0
+end
+
+print(Counter.cnt)

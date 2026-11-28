@@ -107,6 +107,32 @@ define their own: Luau raw-gets metamethods from the metatable instead of
 following `__index`, so the expander copies them into the subclass table.
 See `examples/operators.mite` and `tests/operator_inheritance.mite`.
 
+Static fields and methods live on the class table. Use `static name: type =
+value` and `static function Name.method(...)`, then access them through the
+class name:
+
+```lua
+--!strict
+class Counter
+  static count: number = 0
+
+  static function Counter.create(): any
+    Counter.count += 1
+    return Counter("item" .. tostring(Counter.count))
+  end
+end
+
+local c = Counter.create()
+print(c, Counter.count) -- item1, 1
+print((c :: any).count) -- nil: statics are not instance fields
+```
+
+Under `--!strict`, `Counter.cnt` is reported as an unknown key. Subclasses
+inherit statics, but instances do not expose them: an instance lookup for a
+static name returns `nil`. A static method must be declared with `.` and the
+owning class name; `static function Counter:create()` raises a clear
+class-definition error. See `examples/static.mite` and `tests/static.mite`.
+
 Mite also has native `input()` and `wait()` globals — Python-style input and
 Roblox-style delay, but plain Luau syntax:
 
