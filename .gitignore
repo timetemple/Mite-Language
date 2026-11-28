@@ -4,6 +4,9 @@ lua-master/
 # Unpatched Luau binaries shipped alongside the renamed ones
 mite-runtime/luau*.exe
 
+# Built Mite runtime EXEs (regenerate with patch-runtime.py)
+/mite-runtime/*.exe
+
 # Build artifacts
 *.obj
 *.o
