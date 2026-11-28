@@ -72,6 +72,53 @@
     <div class="container changelog-page">
       <div class="release-list">
         <article class="release">
+          <span class="release-date">2026-11-28 · 0ad526e</span>
+          <h2>Explicit destructors</h2>
+          <ul>
+            <li>Added <code>function Name:destroy()</code>; a subclass destructor runs before its parent's automatically.</li>
+            <li>Destruction clears fields and installs a shared destroyed metatable. Reading a field, writing a field, calling a method, and calling <code>destroy()</code> again all raise <code>Mite: attempt to use destroyed object 'Name'</code>.</li>
+            <li><code>rawget</code> and <code>rawset</code> still bypass the guard.</li>
+          </ul>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-28 · 0f72f9f</span>
+          <h2>Checked override and virtual markers</h2>
+          <ul>
+            <li><code>override function Name:method()</code> must use <code>:</code> with the owning class and match a parent or ancestor method; a bad override fails at class definition with class, method, and line in the message.</li>
+            <li><code>virtual</code> is documentation only. Plain redefinition without <code>override</code> still works.</li>
+          </ul>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-28 · 00290e3</span>
+          <h2>Abstract classes and methods</h2>
+          <ul>
+            <li><code>abstract class Name</code> cannot be instantiated; the error names the class and line.</li>
+            <li>Abstract methods use <code>abstract function Name:method(...): Type</code> with no <code>end</code>. A concrete subclass that leaves one unimplemented fails at construction with the missing method named; a complete subclass works.</li>
+            <li>An abstract method in a non-abstract class is a class-definition error.</li>
+          </ul>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-28 · 0d570a8</span>
+          <h2>Static class fields and methods</h2>
+          <ul>
+            <li><code>static name: type = value</code> and <code>static function Name.method(...)</code> live on the class table, are hidden from instances, and are inherited by subclasses.</li>
+            <li>Under <code>--!strict</code>, a misspelled class member such as <code>Counter.cnt</code> is reported as an unknown key.</li>
+          </ul>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-28 · 8dadc90</span>
+          <h2>Class operator overloading</h2>
+          <ul>
+            <li>Metamethods can be written as colon methods in <code>class</code> and <code>struct</code> blocks and are included in the generated self type.</li>
+            <li>Subclasses inherit parent metamethods because the expander copies them into the subclass metatable; a child definition wins over the parent version.</li>
+          </ul>
+        </article>
+
+        <article class="release">
           <span class="release-date">2026-11-27 · b555ca4</span>
           <h2>Docs clarified</h2>
           <ul>

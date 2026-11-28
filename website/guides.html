@@ -313,7 +313,7 @@ rex:speak()</code></pre>
           <ul>
             <li>Fields become defaults on <code>Name.fields</code>; methods live on <code>Name</code>.</li>
             <li>Construct with <code>Name(...)</code> or <code>Name.new(...)</code>.</li>
-            <li><code>public:</code>, <code>private:</code>, and <code>protected:</code> labels are accepted as documentation.</li>
+            <li><code>public:</code>, <code>private:</code>, and <code>protected:</code> labels are accepted as documentation only; they do not change visibility or access at runtime.</li>
             <li>Under <code>--!strict</code>, declared fields and methods form the type of <code>self</code>, so misspelled names on <code>self</code> are analyzer errors. Subclasses include their parent's fields and methods. This is an analyzer behavior change; runtime behavior is unchanged, and files without <code>--!strict</code> are unaffected.</li>
           </ul>
           <div class="code-window">
@@ -379,7 +379,7 @@ resource.name = "buffer"
 resource:destroy()
 -- resource.name now raises: Mite: attempt to use destroyed object 'Resource'</code></pre>
           </div>
-          <p>After the chain finishes, fields are cleared and the object is sealed: reads and writes raise <code>Mite: attempt to use destroyed object 'Name'</code>, as does a second <code>destroy()</code> call. <code>rawget</code> and <code>rawset</code> bypass the guard. See <code>examples/destroy.mite</code>.</p>
+          <p>After the chain finishes, fields are cleared and the instance uses a shared destroyed metatable. Reading a field, writing a field, calling a method, and a second <code>destroy()</code> call all raise <code>Mite: attempt to use destroyed object 'Name'</code>. <code>rawget</code> and <code>rawset</code> bypass the guard. See <code>examples/destroy.mite</code> and <code>tests/destroy.mite</code>.</p>
           <h3 id="operators">Operators</h3>
           <p>Define metamethods as colon methods in a <code>class</code> or <code>struct</code>. The generated self type includes the metamethods, so operator use inside methods still passes <code>--!strict</code>.</p>
           <div class="code-window">
