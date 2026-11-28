@@ -72,6 +72,37 @@
     <div class="container changelog-page">
       <div class="release-list">
         <article class="release">
+          <span class="release-date">2026-11-28 · dd3c1af</span>
+          <h2>map(), filter(), and reduce()</h2>
+          <ul>
+            <li>Added native <code>map(list, fn)</code>, <code>filter(list, fn)</code>, and <code>reduce(list, fn, init)</code> globals for arrays.</li>
+            <li>Generic <code>--!strict</code> declarations infer result and callback types; wrong argument types are analyzer errors.</li>
+            <li>Local definitions still shadow the globals. Reassigning a builtin global is legal and reports a <code>BuiltinGlobalWrite</code> warning.</li>
+          </ul>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-28 · b3210d3</span>
+          <h2>Frozen enum declarations</h2>
+          <ul>
+            <li>Added <code>enum Name { A, B = 5, C }</code> with C-style auto-increment and trailing commas.</li>
+            <li>Expansion blanks the remaining lines so diagnostics keep their original line numbers; duplicate names are a clear error.</li>
+            <li>Enum tables are frozen at runtime and exposed as read-only fields under <code>--!strict</code>.</li>
+            <li><code>enum</code> is only a keyword at statement start followed by a name and <code>{</code>.</li>
+          </ul>
+        </article>
+
+        <article class="release">
+          <span class="release-date">2026-11-28 · 8bb28d2</span>
+          <h2>for-of list iteration</h2>
+          <ul>
+            <li>Added <code>for x of list do</code> and <code>for i, x of list do</code> as 1-based <code>ipairs</code> expansion.</li>
+            <li>Strings, comments, and variables named <code>of</code> are untouched, and <code>do</code> may be on the next line.</li>
+            <li>Element types are inferred from typed arrays and <code>range()</code> under <code>--!strict</code>; invalid operands produce a clear Mite error.</li>
+          </ul>
+        </article>
+
+        <article class="release">
           <span class="release-date">2026-11-28 · 0ad526e</span>
           <h2>Explicit destructors</h2>
           <ul>
