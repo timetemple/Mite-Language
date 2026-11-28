@@ -120,6 +120,7 @@
             <li><span>2</span><div><strong>Create a script</strong><p>Make a file called <code>hello.mite</code> and put <code>print("Hello, Mite!")</code> in it.</p></div></li>
             <li><span>3</span><div><strong>Run it</strong><p>Open it in VS Code and press <kbd>Ctrl</kbd>+<kbd>F5</kbd>, or click <strong>▶ Run Mite</strong>. You can also double-click the file in Explorer.</p></div></li>
           </ol>
+          <div class="callout warning"><strong>SmartScreen:</strong> The installer is unsigned, so Windows may show “Windows protected your PC”. Click <strong>More info</strong>, then <strong>Run anyway</strong>. Check the SHA-256 in PowerShell with <code>Get-FileHash .\MiteInstaller.exe</code>: <code>84C5EC175C90410C3E05EBACF9484814C423529928847DF3218479F949D3A59B</code>.</div>
           <div class="code-window">
             <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="window-title">hello.mite</span><button class="copy" type="button">Copy</button></div>
             <pre><code>--!strict

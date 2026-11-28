@@ -510,6 +510,7 @@ td.no { color: var(--text-faint); }
 }
 .callout.warning { border-color: rgba(248, 140, 108, 0.45); background: rgba(248, 140, 108, 0.08); }
 .callout strong { color: var(--text); }
+.callout code { white-space: normal; overflow-wrap: anywhere; }
 
 /* FAQ */
 .faq { max-width: 52rem; }

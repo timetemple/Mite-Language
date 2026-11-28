@@ -384,6 +384,10 @@ MiteInstaller.exe
 ```
 
 It is a self-contained Windows installer — no admin rights, no extra tools.
+The installer is unsigned, so Windows may show “Windows protected your PC”
+(SmartScreen). Click **More info**, then **Run anyway**. Check the SHA-256 in
+PowerShell with `Get-FileHash .\MiteInstaller.exe`; the expected hash is
+`84C5EC175C90410C3E05EBACF9484814C423529928847DF3218479F949D3A59B`.
 It copies Mite to:
 
 ```
