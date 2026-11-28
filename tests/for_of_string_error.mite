@@ -1,0 +1,6 @@
+-- expect: run-error
+--!strict
+-- Strings are not arrays; dictionaries should use `for k, v in pairs(dict)`.
+for x of "abc" do
+    print(x)
+end

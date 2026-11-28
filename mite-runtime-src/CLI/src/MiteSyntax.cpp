@@ -531,6 +531,39 @@ std::string operatorMetatableType()
     return out + "}";
 }
 
+// Expand `for x of list do` / `for i, x of list do` into Luau generalized
+// iteration over a Mite helper. The helper keeps the element type visible to
+// `--!strict` and turns bad operands into a readable Mite error.
+std::string rewriteForOf(const std::string& line, const std::string& masked, size_t lineNumber)
+{
+    static const std::regex pattern(
+        R"(^(\s*)for\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:,\s*([A-Za-z_][A-Za-z0-9_]*)\s*)?of\b(\s+)(.*?)(?:(\s*)\bdo\b(.*))?$)"
+    );
+
+    std::smatch match;
+    if (!std::regex_match(masked, match, pattern))
+        return line;
+
+    std::string first = match[2].str();
+    std::string second = match[3].matched ? match[3].str() : std::string();
+    if (isReserved(first) || (!second.empty() && isReserved(second)))
+        return line;
+
+    // Start at the whitespace after `of` and end before `do`. Taking the span
+    // from the original line keeps string literals intact after masking.
+    size_t exprStart = static_cast<size_t>(match.position(4));
+    size_t exprEnd = match[6].matched ? static_cast<size_t>(match.position(6)) : line.size();
+    std::string expression = trim(line.substr(exprStart, exprEnd - exprStart));
+    if (expression.empty())
+        return line;
+
+    std::string variables = second.empty() ? "_, " + first : first + ", " + second;
+    std::string tail = match[7].matched ? " do" + match[7].str() : "";
+
+    return match[1].str() + "for " + variables + " in __MiteForOf(" + expression + ", " +
+           std::to_string(lineNumber) + ")" + tail;
+}
+
 } // namespace
 
 std::string applySyntax(const std::string& source)
@@ -1029,6 +1062,12 @@ std::string applySyntax(const std::string& source)
 
         i = endLine;
     }
+
+    // `for ... of` is applied after class expansion so method bodies rewritten
+    // above are included. It replaces one line with one line, keeping line
+    // numbers intact even when `do` is on the following line.
+    for (size_t i = 0; i < lines.size(); ++i)
+        out[i] = rewriteForOf(out[i], masked[i], i + 1);
 
     // `pass` is a no-op statement. Applied last so class/struct bodies cannot
     // reintroduce it; masked lines protect strings and comments.

@@ -1,0 +1,30 @@
+--!strict
+-- `for ... of` expands to 1-based ipairs-style iteration.
+local names: {string} = {"a", "b", "c"}
+
+local joined = ""
+for name of names do
+    joined ..= name
+end
+assert(joined == "abc")
+
+local indexed: {[number]: string} = {}
+for i, name of names do
+    indexed[i] = name
+end
+assert(indexed[1] == "a" and indexed[3] == "c")
+
+local holes: {number?} = {10, 20, nil, 40}
+local count = 0
+for _, value of holes do
+    count += 1
+end
+assert(count == 2)
+
+local total = 0
+for value of range(5) do
+    total += value
+end
+assert(total == 10)
+
+print("for-of ok")

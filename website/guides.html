@@ -85,6 +85,7 @@
         <strong>On this page</strong>
         <a href="#quickstart">1. Quick start</a>
         <a href="#basics">2. Language basics</a>
+        <a class="toc-sub" href="#for-of">for ... of</a>
         <a href="#luau">3. Luau extras</a>
         <a class="toc-sub" href="#types">Types &amp; annotations</a>
         <a href="#globals">4. Native globals</a>
@@ -175,6 +176,26 @@ print(`Health is now {heal(25)}`)</code></pre>
             <li>Strings: <code>"double"</code>, <code>'single'</code>, <code>`interpolated {value}`</code></li>
             <li>Standard libraries available: <code>math</code>, <code>string</code>, <code>table</code>, <code>bit32</code>, <code>utf8</code>, <code>buffer</code>, <code>coroutine</code></li>
           </ul>
+          <h3 id="for-of">for ... of</h3>
+          <p><code>for x of list do</code> and <code>for i, x of list do</code> are Mite sugar for 1-based <code>ipairs</code> iteration. They stop at the first <code>nil</code>. Use <code>for key, value in pairs(dict) do</code> for dictionaries. The <code>do</code> may be on the next line, and <code>of</code> is not a reserved word: strings, comments, and variables named <code>of</code> keep working. A non-table operand reports a clear Mite error.</p>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="window-title">for_of.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+local names: {string} = {"Ada", "Grace", "Linus"}
+
+for name of names do
+    print(name)
+end
+
+for i, name of names do
+    print(`{i}: {name}`)
+end
+
+for value of range(3) do
+    print(value)
+end</code></pre>
+          </div>
+          <p>Under <code>--!strict</code>, the loop value keeps the element type of a typed array or of <code>range()</code>. See <code>examples/for_of.mite</code>.</p>
         </section>
 
         <section class="guide-section" id="luau">

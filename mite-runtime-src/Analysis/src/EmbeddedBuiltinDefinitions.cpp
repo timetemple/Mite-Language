@@ -160,6 +160,9 @@ declare function wait(duration: number?): number
 
 declare function range(start: number, stop: number?, step: number?): {number}
 
+-- Internal helper used by `for ... of` expansion; not a user-facing global.
+declare function __MiteForOf<V>(value: {V}, line: number): (({V}, number) -> (number?, V), {V}, number)
+
 declare function len(x: string | {any} | {[string]: any}): number
 
 declare function str<T>(value: T): string
@@ -626,6 +629,7 @@ static void buildBaseDefinitions(TypeDefBuilder& builder)
     builder.declareFunction("input", {}, {{"prompt", "string?"}}, "string");
     builder.declareFunction("wait", {}, {{"duration", "number?"}}, "number");
     builder.declareFunction("range", {}, {{"start", "number"}, {"stop", "number?"}, {"step", "number?"}}, "{number}");
+    builder.declareFunction("__MiteForOf", {"V"}, {{"value", "{V}"}, {"line", "number"}}, "(({V}, number) -> (number?, V), {V}, number)");
     builder.declareFunction("len", {}, {{"x", "string | {any} | {[string]: any}"}}, "number");
     builder.declareFunction("str", {"T"}, {{"value", "T"}}, "string");
     builder.declareFunction("int", {}, {{"x", "number | string"}}, "number");

@@ -1,0 +1,6 @@
+-- expect: run-error
+--!strict
+-- A nil operand must produce a Mite error, not a confusing Luau internal error.
+for x of nil do
+    print(x)
+end

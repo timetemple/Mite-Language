@@ -1,0 +1,6 @@
+-- expect: analyze-error
+--!strict
+-- Wrong operand types are caught by the analyzer before running.
+for x of 42 do
+    print(x)
+end

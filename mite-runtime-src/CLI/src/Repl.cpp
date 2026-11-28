@@ -254,6 +254,37 @@ static int lua_range_next(lua_State* L)
     return 1;
 }
 
+// Mite: ipairs-style iterator used by the `for ... of` syntax expansion.
+static int lua_forof_next(lua_State* L)
+{
+    int index = static_cast<int>(luaL_checkinteger(L, 2)) + 1;
+    lua_pushinteger(L, index);
+    lua_rawgeti(L, 1, index);
+    return lua_isnil(L, -1) ? 1 : 2;
+}
+
+// Mite: validates the operand of `for x of list` and returns the three values
+// expected by Luau's generalized for loop. The line number comes from the
+// syntax expansion so runtime errors point at the original Mite source.
+static int lua_forof(lua_State* L)
+{
+    int line = luaL_optinteger(L, 2, 0);
+    if (lua_type(L, 1) != LUA_TTABLE)
+    {
+        luaL_error(
+            L,
+            "Mite: 'for ... of' expects an array/table, got %s (line %d)",
+            lua_typename(L, lua_type(L, 1)),
+            line
+        );
+    }
+
+    lua_pushcfunction(L, lua_forof_next, "for-of iterator");
+    lua_pushvalue(L, 1);
+    lua_pushinteger(L, 0);
+    return 3;
+}
+
 // Mite: len(x) for strings, arrays, and dictionary-style tables.
 static int lua_len(lua_State* L)
 {
@@ -458,6 +489,7 @@ void setupState(lua_State* L)
         {"input", lua_input},
         {"wait", lua_wait},
         {"range", lua_range},
+        {"__MiteForOf", lua_forof},
         {"len", lua_len},
         {"str", lua_str},
         {"int", lua_int},

@@ -1,0 +1,21 @@
+--!strict
+-- `of` is not a reserved word: strings, comments, and variables are untouched.
+local of = {"of", "keep"}
+local text = "for x of inside a string do"
+-- for x of inside a comment do
+
+local seen: {string} = {}
+for x of of
+    do
+        seen[#seen + 1] = x
+    end
+
+for i, x of { "left", "right" }
+do
+    assert(i == 1 or i == 2)
+    seen[#seen + 1] = x
+end
+
+assert(text == "for x of inside a string do")
+assert(#seen == 4 and seen[1] == "of" and seen[4] == "right")
+print("for-of masking ok")

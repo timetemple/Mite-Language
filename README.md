@@ -260,6 +260,28 @@ Luau array — a numeric-indexed table returned to the caller — rather than a
 lazy iterator. These are plain globals, so a script can still declare its own
 local `range`.
 
+Mite also accepts Python-style list iteration:
+
+```lua
+local names: {string} = {"Ada", "Grace", "Linus"}
+
+for name of names do
+    print(name)
+end
+
+for i, name of names do
+    print(`{i}: {name}`)
+end
+```
+
+`for x of list do` and `for i, x of list do` expand to 1-based `ipairs` iteration
+in memory before Luau compiles the script. Iteration stops at the first `nil`,
+just like `ipairs`. For dictionaries, keep using Luau's `for key, value in
+pairs(dict) do`. The `do` may be on the next line, and `of` is not a reserved
+word: strings, comments, and variables named `of` are left alone. A non-table
+operand produces a clear Mite error. Under `--!strict`, element types are
+inferred from typed arrays and from `range(5)`. See `examples/for_of.mite`.
+
 `len(x)` returns the byte length of a string, the element count of an array, or
 the number of entries in a dictionary-style table:
 

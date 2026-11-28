@@ -1,0 +1,18 @@
+--!strict
+-- Python-style list iteration over Luau arrays.
+
+local fruits: {string} = {"apple", "banana", "cherry"}
+
+for fruit of fruits do
+    print(fruit)
+end
+
+for index, fruit of fruits do
+    print(`${index}: {fruit}`)
+end
+
+-- Dictionaries still use Luau's pairs().
+local scores = {Ada = 10, Grace = 12}
+for name, score in pairs(scores) do
+    print(`${name} scored {score}`)
+end
