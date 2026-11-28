@@ -109,7 +109,8 @@ See `examples/destroy.mite` and `tests/destroy.mite`.
 `struct` uses the same syntax but sets `__kind = "struct"`. Fields
 become defaults on `Name.fields`, methods live on `Name`, and `Name(...)` /
 `Name.new(...)` construct instances. `public:`, `private:` and `protected:`
-labels are accepted as documentation.
+labels are accepted as documentation only; they do not change visibility or
+access at runtime.
 
 Under `--!strict`, Mite generates a type for each class and struct from its
 declared fields and methods and uses it as the type of `self` inside methods.
@@ -380,12 +381,49 @@ The installer writes the VS Code settings for you.
 | `welcome.mite` | Sample script installed with Mite |
 | `lua-master\` | Legacy rebranded Lua 5.5 C source (reference only) |
 
+## Building the runtime from source
+
+The EXEs under `mite-runtime\` are build artifacts and are not tracked in Git.
+The installer recipe still expects them on disk, so build them before rebuilding
+the installer in a fresh clone. The patched Luau 0.748 source is in
+`mite-runtime-src\`; see `mite-runtime-src\MITE-PATCHES.md` for details.
+
+On Windows with MSYS2 UCRT64 and CMake/Ninja installed:
+
+```powershell
+$env:PATH = 'C:\msys64\ucrt64\bin;C:\msys64\usr\bin;' + $env:PATH
+cmake -S .\mite-runtime-src -B .\build -G Ninja `
+  -DCMAKE_BUILD_TYPE=Release `
+  -DCMAKE_EXE_LINKER_FLAGS=-static
+cmake --build .\build --target Luau.Repl.CLI Luau.Analyze.CLI Luau.Compile.CLI
+python .\patch-runtime.py .\build
+```
+
+`patch-runtime.py` copies `luau.exe`, `luau-analyze.exe`, and
+`luau-compile.exe` into `mite-runtime\` as `mite.exe`,
+`mite-analyze.exe`, and `mite-compile.exe`. `mite-run-file.cmd` is a tracked
+text launcher, so it needs no build step.
+
 ## Rebuilding the installer
 
-The EXE is built with Windows' built-in `iexpress.exe` from `mite-installer.sed`:
+`MiteInstaller.exe` is a Windows IExpress self-extracting installer. The recipe
+is `mite-installer.sed`; it bundles the install/setup/uninstall scripts, the VS
+Code extension (`mite-language-0.1.0.vsix`), `README.md`, `welcome.mite`, both
+logo files, and the four files in `mite-runtime\`: `mite.exe`,
+`mite-analyze.exe`, `mite-compile.exe`, and `mite-run-file.cmd`.
+
+The recipe uses an absolute staging directory. Copy those payload files into:
+
+```
+C:\Users\LocalAdmin\Documents\Mite\
+```
+
+Then run from that directory:
 
 ```bat
 iexpress /N mite-installer.sed
 ```
 
-Wait for `MiteInstaller.exe` to finish growing before distributing it.
+It writes `C:\Users\LocalAdmin\Documents\Mite\MiteInstaller.exe`. Wait for the
+file to finish growing, then copy the same EXE to the repository root and to
+`website\downloads\MiteInstaller.exe` for GitHub Pages.
