@@ -97,6 +97,7 @@
         <a class="toc-sub" href="#super">super</a>
         <a class="toc-sub" href="#operators">Operators</a>
         <a class="toc-sub" href="#static">Static members</a>
+        <a class="toc-sub" href="#abstract">Abstract classes</a>
         <a class="toc-sub" href="#structs">Structs</a>
         <a href="#modules">7. Multiple files / require</a>
         <a href="#json">8. JSON files</a>
@@ -380,6 +381,35 @@ print(c, Counter.count)  -- item1, 1
 print((c :: any).count)  -- nil: statics are not instance fields</code></pre>
           </div>
           <p>Subclasses inherit statics, while instances do not expose them. A static method must use <code>.</code> and the owning class name; <code>static function Counter:create()</code> raises a clear class-definition error. See <code>examples/static.mite</code>.</p>
+          <h3 id="abstract">Abstract classes</h3>
+          <p>Declare a base class with <code>abstract class Name</code>. Required methods use <code>abstract function Name:method(...): Type</code> with no <code>end</code>. The generated self type includes those signatures, so other methods can call them under <code>--!strict</code>.</p>
+          <div class="code-window">
+            <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="window-title">abstract.mite</span><button class="copy" type="button">Copy</button></div>
+            <pre><code>--!strict
+abstract class Shape
+  abstract function Shape:area(): number
+
+  function Shape:describe(): string
+    return `area={self:area()}`
+  end
+end
+
+class Circle &lt; Shape
+  r: number = 0
+
+  function Circle:init(r: number)
+    self.r = r
+  end
+
+  function Circle:area(): number
+    return 3 * self.r * self.r
+  end
+end
+
+print(Circle(2):describe())  -- area=12
+-- Shape() raises: Mite: cannot instantiate abstract class 'Shape' (line 2)</code></pre>
+          </div>
+          <p>A concrete subclass must implement every inherited abstract method; otherwise construction fails with a message naming the missing methods. A subclass may also be <code>abstract class</code> and remain incomplete. An <code>abstract function</code> in a non-abstract class is a clear class-definition error. See <code>examples/abstract.mite</code>.</p>
           <h3 id="structs">Structs</h3>
           <p><code>struct</code> uses the same syntax and sets <code>__kind = "struct"</code>.</p>
         </section>

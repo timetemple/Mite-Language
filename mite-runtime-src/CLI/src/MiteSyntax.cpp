@@ -32,6 +32,16 @@ void blank(std::string& text, size_t from, size_t to)
     }
 }
 
+void replaceToken(std::string& text, const std::string& token, const std::string& value)
+{
+    size_t pos = 0;
+    while ((pos = text.find(token, pos)) != std::string::npos)
+    {
+        text.replace(pos, token.size(), value);
+        pos += value.size();
+    }
+}
+
 // Replace strings and comments with spaces so that keyword scanning is not
 // confused by text inside them. Line lengths and therefore line numbers stay
 // identical.
@@ -229,8 +239,19 @@ int blockDelta(const std::string& masked)
     int delta = 0;
     bool sawForOrWhile = false;
 
-    for (const std::string& word : t)
+    std::string previousWord;
+    for (size_t index = 0; index < t.size(); ++index)
     {
+        const std::string& word = t[index];
+        if (word.size() == 1 && std::isspace(static_cast<unsigned char>(word[0])))
+            continue;
+        // An abstract method is a declaration, not a block; it has no `end`.
+        if (word == "function" && previousWord == "abstract")
+        {
+            previousWord = word;
+            continue;
+        }
+        previousWord = word;
         if (word == "function" || word == "if" || word == "for" || word == "while")
         {
             ++delta;
@@ -256,7 +277,8 @@ bool isReserved(const std::string& word)
         "and", "break", "continue", "do", "else", "elseif", "end", "false",
         "for", "function", "if", "in", "local", "nil", "not", "or", "repeat",
         "return", "then", "true", "until", "while", "type", "export", "class",
-        "struct", "public", "private", "protected"
+        "struct", "public", "private", "protected", "abstract", "static",
+        "virtual", "override"
     };
     for (const char* item : reserved)
     {
@@ -527,9 +549,11 @@ std::string applySyntax(const std::string& source)
     std::unordered_map<std::string, bool> hasOperators;
     std::unordered_map<std::string, std::map<std::string, std::string>> classMembers;
     std::unordered_map<std::string, bool> hasStatics;
+    std::unordered_map<std::string, bool> abstractFlags;
+    std::unordered_map<std::string, std::map<std::string, bool>> abstractMethods;
 
     static const std::regex headerPattern(
-        R"(^\s*(class|struct)\s+([A-Za-z_][A-Za-z0-9_.]*)\s*(?:<\s*([A-Za-z_][A-Za-z0-9_.]*)\s*)?$)"
+        R"(^\s*(abstract\s+)?(class|struct)\s+([A-Za-z_][A-Za-z0-9_.]*)\s*(?:<\s*([A-Za-z_][A-Za-z0-9_.]*)\s*)?$)"
     );
     static const std::regex accessPattern(R"(^\s*(public|private|protected)\s*:.*$)");
     static const std::regex defaultFieldPattern(
@@ -543,6 +567,9 @@ std::string applySyntax(const std::string& source)
     );
     static const std::regex methodPattern(
         R"(^\s*function\s+([A-Za-z_][A-Za-z0-9_.]*)([:.])([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*(.*)$)"
+    );
+    static const std::regex abstractMethodPattern(
+        R"(^\s*abstract\s+function\s+([A-Za-z_][A-Za-z0-9_.]*)([:.])([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*(.*)$)"
     );
     static const std::regex staticMethodPattern(
         R"(^\s*static\s+function\s+([A-Za-z_][A-Za-z0-9_.]*)([:.])([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*(.*)$)"
@@ -561,9 +588,10 @@ std::string applySyntax(const std::string& source)
         if (!std::regex_search(masked[i], header, headerPattern))
             continue;
 
-        std::string keyword = header[1].str();
-        std::string name = header[2].str();
-        std::string base = header[3].matched ? header[3].str() : std::string();
+        bool isAbstractClass = header[1].matched;
+        std::string keyword = header[2].str();
+        std::string name = header[3].str();
+        std::string base = header[4].matched ? header[4].str() : std::string();
         std::string indent = indentation(lines[i]);
         std::string alias = selfTypeAlias(name);
 
@@ -596,6 +624,13 @@ std::string applySyntax(const std::string& source)
         cmembers["new"] = "new: (...any) -> any";
         cmembers["init"] = "init: any";
 
+        std::map<std::string, bool> unresolved;
+        auto abstractParent = abstractMethods.find(base);
+        if (!base.empty() && abstractParent != abstractMethods.end())
+            unresolved = abstractParent->second;
+        bool needsAbstract = isAbstractClass ||
+            (!base.empty() && (abstractFlags[base] || !unresolved.empty()));
+
         bool hasStats = !base.empty() && hasStatics[base];
         for (size_t j = i + 1; j < endLine; ++j)
         {
@@ -620,7 +655,7 @@ std::string applySyntax(const std::string& source)
             if (!base.empty())
                 instanceLookup += " or (" + base + " :: any)[__k]";
             headerCode = indent + statics + "; local " + buildName +
-                " = { __name = \"" + name + "\", __kind = \"" + kind + "\", fields = {} }; " +
+                " = { __name = \"" + name + "\", __kind = \"" + kind + "\", fields = {}@MITE_ABSTRACT@ }; " +
                 buildName + ".__index = function(_, __k: any): any if " + staticsTableAlias(name) +
                 "[__k] ~= nil then return nil end; return " + instanceLookup + " end";
             if (!base.empty())
@@ -643,7 +678,7 @@ std::string applySyntax(const std::string& source)
         else
         {
             headerCode = indent + "local " + name + " = { __name = \"" + name + "\", __kind = \"" +
-                kind + "\", fields = {} }; " + name + ".__index = " + name;
+                kind + "\", fields = {}@MITE_ABSTRACT@ }; " + name + ".__index = " + name;
             if (!base.empty())
             {
                 headerCode += "; for k, v in pairs(" + base + ".fields or {}) do " + name + ".fields[k] = v end";
@@ -687,6 +722,37 @@ std::string applySyntax(const std::string& source)
             {
                 // Access labels are documentation only; emit them as a Luau comment.
                 out[j] = bodyIndent + "-- " + trim(lines[j]);
+                continue;
+            }
+
+            std::smatch abstractMethod;
+            if (std::regex_match(bodyLine, abstractMethod, abstractMethodPattern))
+            {
+                std::string owner = abstractMethod[1].str();
+                std::string sep = abstractMethod[2].str();
+                std::string fname = abstractMethod[3].str();
+                std::string params = abstractMethod[4].str();
+                std::string trailing = abstractMethod[5].str();
+                if (owner != name || sep != ":")
+                {
+                    out[j] = bodyIndent + "error(\"Mite: abstract method '" + owner + "." + fname +
+                        "' in '" + name + "' must be 'abstract function " + name + ":" + fname +
+                        "(...)' (line " + std::to_string(j + 1) + ")\")";
+                    continue;
+                }
+                if (!isAbstractClass)
+                {
+                    out[j] = bodyIndent + "error(\"Mite: abstract method '" + name + "." + fname +
+                        "' requires an abstract class (line " + std::to_string(j + 1) + ")\")";
+                }
+                else
+                {
+                    out[j] = bodyIndent + "-- abstract method " + trim(lines[j]);
+                }
+                unresolved[fname] = true;
+                members[fname] = fname + ": (" + alias +
+                    (params.empty() ? std::string() : ", " + stripTrailingComment(params)) +
+                    ") -> " + methodReturnType(trailing);
                 continue;
             }
 
@@ -760,6 +826,8 @@ std::string applySyntax(const std::string& source)
                 std::string target = owner == name ? buildName : owner;
                 if (sep == ":")
                 {
+                    if (owner == name)
+                        unresolved.erase(fname);
                     // Colon methods are instance methods: give `self` the
                     // generated type so strict mode can check field names.
                     std::string selfParam = params.empty() ? "self: " + alias : "self: " + alias + ", " + params;
@@ -802,6 +870,45 @@ std::string applySyntax(const std::string& source)
             }
         }
 
+        needsAbstract = needsAbstract || !unresolved.empty();
+        abstractFlags[name] = isAbstractClass;
+        abstractMethods[name] = unresolved;
+
+        std::string abstractFields;
+        std::string missingNames;
+        for (const auto& item : unresolved)
+        {
+            if (!missingNames.empty())
+                missingNames += ", ";
+            missingNames += "\"" + item.first + "\"";
+        }
+        if (needsAbstract)
+        {
+            std::string methodFields;
+            for (const auto& item : unresolved)
+            {
+                if (!methodFields.empty())
+                    methodFields += ", ";
+                methodFields += "[\"" + item.first + "\"] = true";
+            }
+            abstractFields = ", __abstract = " + std::string(isAbstractClass ? "true" : "false") +
+                ", __abstractMethods = { " + methodFields + " }";
+        }
+        replaceToken(headerCode, "@MITE_ABSTRACT@", abstractFields);
+
+        std::string newGuard;
+        if (isAbstractClass)
+        {
+            newGuard = "if (rawget(" + buildName + ", \"__abstract\") :: any) then error(\"Mite: cannot instantiate abstract class '" +
+                name + "' (line " + std::to_string(i + 1) + ")\") end; ";
+        }
+        else if (!unresolved.empty())
+        {
+            newGuard = "local __miteMissing = {" + missingNames +
+                "}; if #__miteMissing > 0 then error(\"Mite: cannot instantiate class '" + name +
+                "' with missing abstract methods: \" .. table.concat(__miteMissing, \", \")) end; ";
+        }
+
         selfTypes[name] = members;
         hasOperators[name] = hasOps;
         classMembers[name] = cmembers;
@@ -838,7 +945,7 @@ std::string applySyntax(const std::string& source)
         out[i] = indent + declarations + headerCode.substr(indent.size());
 
         out[endLine] = indent +
-            "function " + buildName + ".new(...) local self: any = setmetatable({}, " + name +
+            "function " + buildName + ".new(...) " + newGuard + "local self: any = setmetatable({}, " + name +
             "); for k, v in pairs(" + buildName + ".fields) do self[k] = v end; local init = " + buildName +
             ".init :: ((any, ...any) -> ())?; if init then init(self, ...) end; return self end";
 

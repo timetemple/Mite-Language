@@ -133,6 +133,46 @@ static name returns `nil`. A static method must be declared with `.` and the
 owning class name; `static function Counter:create()` raises a clear
 class-definition error. See `examples/static.mite` and `tests/static.mite`.
 
+Use `abstract class Name` for a base class that cannot be constructed directly.
+Inside it, declare required methods with `abstract function Name:method(...):
+Type`. Abstract method declarations have no `end`; the generated self type
+includes their signatures, so concrete methods can call them under
+`--!strict`:
+
+```lua
+--!strict
+abstract class Shape
+  abstract function Shape:area(): number
+
+  function Shape:describe(): string
+    return `area={self:area()}`
+  end
+end
+
+class Circle < Shape
+  r: number = 0
+
+  function Circle:init(r: number)
+    self.r = r
+  end
+
+  function Circle:area(): number
+    return 3 * self.r * self.r
+  end
+end
+
+print(Circle(2):describe()) -- area=12
+-- Shape() raises: Mite: cannot instantiate abstract class 'Shape' (line 2)
+```
+
+A concrete subclass must implement every inherited abstract method. If one is
+missing, constructing the subclass fails with a message naming the missing
+methods, for example `Mite: cannot instantiate class 'Partial' with missing
+abstract methods: perimeter`. A subclass may itself be declared `abstract class`
+and leave methods unimplemented. An `abstract function` inside a non-abstract
+class is a clear class-definition error. See `examples/abstract.mite` and
+`tests/abstract.mite`.
+
 Mite also has native `input()` and `wait()` globals — Python-style input and
 Roblox-style delay, but plain Luau syntax:
 

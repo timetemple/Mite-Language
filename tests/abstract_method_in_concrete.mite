@@ -1,0 +1,5 @@
+--!strict
+-- expect: run-error
+class Bad
+  abstract function Bad:area(): number
+end

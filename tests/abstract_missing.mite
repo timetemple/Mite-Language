@@ -1,0 +1,15 @@
+--!strict
+-- expect: run-error
+abstract class Shape
+  abstract function Shape:area(): number
+  abstract function Shape:perimeter(): number
+end
+
+class Partial < Shape
+  function Partial:area(): number
+    return 1
+  end
+end
+
+local p = Partial()
+print(p:area())

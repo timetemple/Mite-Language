@@ -1,0 +1,69 @@
+--!strict
+abstract class Shape
+  name: string = "shape"
+
+  abstract function Shape:area(): number
+  abstract function Shape:perimeter(): number
+
+  function Shape:describe(): string
+    return `{self.name}: area={self:area()}, perimeter={self:perimeter()}`
+  end
+end
+
+class Circle < Shape
+  r: number = 0
+
+  function Circle:init(r: number)
+    self.name = "circle"
+    self.r = r
+  end
+
+  function Circle:area(): number
+    return 3 * self.r * self.r
+  end
+
+  function Circle:perimeter(): number
+    return 6 * self.r
+  end
+end
+
+abstract class Polygon < Shape
+  sides: number = 0
+
+  function Polygon:area(): number
+    return self.sides
+  end
+end
+
+class Square < Polygon
+  size: number = 0
+
+  function Square:init(size: number)
+    self.name = "square"
+    self.sides = 4
+    self.size = size
+  end
+
+  function Square:perimeter(): number
+    return 4 * self.size
+  end
+end
+
+local c = Circle(2)
+assert(c:area() == 12)
+assert(c:perimeter() == 12)
+assert(c:describe() == "circle: area=12, perimeter=12")
+
+local s = Square(3)
+assert(s:area() == 4)
+assert(s:perimeter() == 12)
+assert(s:describe() == "square: area=4, perimeter=12")
+
+local okShape, shapeErr = pcall(function() return Shape() end)
+assert(not okShape)
+assert(string.find(shapeErr, "abstract class 'Shape'", 1, true) ~= nil)
+
+local okPolygon, polygonErr = pcall(function() return Polygon() end)
+assert(not okPolygon)
+assert(string.find(polygonErr, "abstract class 'Polygon'", 1, true) ~= nil)
+print("abstract ok")
